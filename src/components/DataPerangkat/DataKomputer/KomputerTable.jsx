@@ -50,7 +50,7 @@ export default function KomputerTable({
   return (
     <div className="flex flex-col">
       <div className="overflow-x-auto custom-scrollbar">
-        <table className="w-full text-left border-collapse border border-slate-200 dark:border-slate-800 min-w-[1500px] bg-white dark:bg-slate-900 transition-colors">
+        <table className="w-full text-left border-collapse border border-slate-200 dark:border-slate-800 min-w-375 bg-white dark:bg-slate-900 transition-colors">
           <thead>
             <tr className="bg-slate-50 dark:bg-slate-950 text-slate-500 dark:text-slate-400 text-[11px] font-bold uppercase tracking-wider border-b border-slate-200 dark:border-slate-800">
               <th className="p-3.5 text-center w-12">No</th>
@@ -86,7 +86,7 @@ export default function KomputerTable({
                 const spk = comp.no_spk || comp.spk || comp.spkNo || "-";
                 const matchedInv = (inventoryList || inventory || []).find(
                   (inv) => (inv.nama && hardware && inv.nama.toLowerCase() === hardware.toLowerCase()) ||
-                           (inv.no_spk && spk && spk !== "-" && inv.no_spk.toLowerCase() === spk.toLowerCase())
+                    (inv.no_spk && spk && spk !== "-" && inv.no_spk.toLowerCase() === spk.toLowerCase())
                 );
                 const fallbackVendor = matchedInv?.vendor_nama || (typeof matchedInv?.vendor === "string" ? matchedInv.vendor : matchedInv?.vendor?.nama) || "-";
                 const vendor = comp.penyedia || comp.vendor || comp.nama_vendor || comp.vendorNama || (fallbackVendor !== "-" ? fallbackVendor : "-");
@@ -133,7 +133,7 @@ export default function KomputerTable({
                 return (
                   <tr key={comp.id || index} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
                     <td className="p-3.5 text-center font-mono text-slate-400">{startIndex + index + 1}</td>
-                    
+
                     {/* OUTLET & USER */}
                     <td className="p-3.5">
                       <div className="font-bold text-slate-900 dark:text-slate-100">{outletName}</div>
@@ -153,10 +153,10 @@ export default function KomputerTable({
                     <td className="p-3.5">
                       <div className="font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
                         <Monitor className="w-3.5 h-3.5 text-blue-500 shrink-0" />
-                        <span className="truncate max-w-[200px]" title={hardware}>{hardware}</span>
+                        <span className="truncate max-w-50" title={hardware}>{hardware}</span>
                       </div>
                       {hostname !== "-" && (
-                        <div className="text-[10px] text-purple-600 dark:text-purple-400 font-mono truncate max-w-[220px]" title={hostname}>
+                        <div className="text-[10px] text-purple-600 dark:text-purple-400 font-mono truncate max-w-55" title={hostname}>
                           Host: {hostname}
                         </div>
                       )}
@@ -171,7 +171,7 @@ export default function KomputerTable({
 
                     {/* SPESIFIKASI (CPU / RAM / DISK) */}
                     <td className="p-3.5">
-                      <div className="text-xs font-medium text-slate-800 dark:text-slate-200 truncate max-w-[180px]" title={cpu}>
+                      <div className="text-xs font-medium text-slate-800 dark:text-slate-200 truncate max-w-45" title={cpu}>
                         {cpu}
                       </div>
                       <div className="text-[10px] text-slate-400 font-mono mt-0.5">
@@ -181,7 +181,7 @@ export default function KomputerTable({
 
                     {/* SISTEM OPERASI */}
                     <td className="p-3.5">
-                      <div className="text-xs font-medium text-slate-800 dark:text-slate-200 truncate max-w-[180px]" title={os}>
+                      <div className="text-xs font-medium text-slate-800 dark:text-slate-200 truncate max-w-45" title={os}>
                         {os}
                       </div>
                       {osVersion && (
@@ -198,7 +198,7 @@ export default function KomputerTable({
 
                     {/* PENYEDIA / VENDOR */}
                     <td className="p-3.5">
-                      <div className="font-semibold text-slate-800 dark:text-slate-200 text-xs truncate max-w-[200px]" title={vendor}>
+                      <div className="font-semibold text-slate-800 dark:text-slate-200 text-xs truncate max-w-50" title={vendor}>
                         {vendor !== "-" ? (
                           <div className="flex items-center gap-1.5">
                             <Building2 className="w-3.5 h-3.5 text-blue-500 shrink-0" />

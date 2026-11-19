@@ -175,7 +175,7 @@ export default function TabContent({
 
       {has("master_barang") && (
         <Panel id="master_barang" activeTab={activeTab}>
-          <DataMaster activeMenu="master_barang" inventory={inventory} outlets={outlets} vendors={vendors} spkPksList={spkHistory} userRole={userRole} loadAllData={loadAllData} />
+          <DataMaster activeMenu="master_barang" computers={computers} inventory={inventory} outlets={outlets} vendors={vendors} spkPksList={spkHistory} userRole={userRole} loadAllData={loadAllData} />
         </Panel>
       )}
 

@@ -99,13 +99,22 @@ export default function RiwayatTransaksi({
       }
 
       // 2. Search Query Filter
-      const q = search.toLowerCase();
+      const q = search.toLowerCase().trim();
       const itemNames = (t.items || []).map((i) => (i.namaBarang || i.nama || "").toLowerCase()).join(" ");
       const itemOutlets = (t.items || []).map((i) => (i.outlet || "").toLowerCase()).join(" ");
+      const itemSNs = (t.items || []).map((i) => (i.sn || i.serialNumber || i.serial_number || "").toLowerCase()).join(" ");
       const penerima = `${t.penerimaNama || ""} ${t.pihak2Nama || ""} ${t.tujuan || ""} ${t.outletTujuan || ""} ${t.penerimaInstansi || ""}`.toLowerCase();
       const pengirim = `${t.pengirimNama || ""} ${t.pihak1Nama || ""} ${t.asalOutlet || ""}`.toLowerCase();
 
-      return t.nomorSurat?.toLowerCase().includes(q) || penerima.includes(q) || pengirim.includes(q) || t.tanggal?.toLowerCase().includes(q) || itemNames.includes(q) || itemOutlets.includes(q);
+      return (
+        t.nomorSurat?.toLowerCase().includes(q) ||
+        penerima.includes(q) ||
+        pengirim.includes(q) ||
+        t.tanggal?.toLowerCase().includes(q) ||
+        itemNames.includes(q) ||
+        itemSNs.includes(q) ||
+        itemOutlets.includes(q)
+      );
     });
 
     // 3. Sorting by Tanggal Descending (Terbaru paling atas)
@@ -385,7 +394,7 @@ export default function RiwayatTransaksi({
                 setSearch(e.target.value);
                 setCurrentPage(1);
               }}
-              placeholder="Cari nomor / penerima / barang / outlet tujuan..."
+              placeholder="Cari nomor / penerima / barang / S/N / outlet..."
               className="w-full pl-9 pr-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-slate-100 outline-none focus:border-[#00753A]"
             />
           </div>
@@ -495,7 +504,7 @@ export default function RiwayatTransaksi({
                     <span>Outlet Tujuan</span>
                   </div>
                 </th>
-                <th className="px-5 py-4">Rincian Barang</th>
+                <th className="px-5 py-4">Rincian Barang & S/N</th>
                 <th className="px-5 py-4 text-center w-28">Aksi</th>
               </tr>
             </thead>
@@ -601,29 +610,56 @@ export default function RiwayatTransaksi({
                         })()}
                       </td>
 
-                      {/* Rincian Nama Barang & Kuantitas/Satuan — dikelompokkan by nama */}
+                      {/* Rincian Nama Barang & Kuantitas/Satuan & Serial Number — dikelompokkan by nama */}
                       <td className="px-5 py-4">
                         {trx.items && trx.items.length > 0 ? (() => {
-                          // Kelompokkan item dengan nama yang sama, jumlahkan qty
+                          // Kelompokkan item dengan nama yang sama, jumlahkan qty dan kumpulkan S/N
                           const grouped = {};
                           (trx.items || []).forEach((it) => {
                             const nama = (it.namaBarang || it.nama || "Barang").trim();
                             const satuan = it.satuan || "Unit";
                             const key = `${nama}||${satuan}`;
                             if (!grouped[key]) {
-                              grouped[key] = { nama, satuan, totalQty: 0 };
+                              grouped[key] = { nama, satuan, totalQty: 0, sns: [] };
                             }
                             grouped[key].totalQty += Number(it.jumlah || it.kuantitas || 1);
+                            const rawSn = (it.sn || it.serialNumber || it.serial_number || "").trim();
+                            if (rawSn && rawSn !== "-" && !grouped[key].sns.includes(rawSn)) {
+                              grouped[key].sns.push(rawSn);
+                            }
                           });
                           return (
-                            <div className="space-y-1">
+                            <div className="space-y-2">
                               {Object.values(grouped).map((g, i) => (
-                                <div key={i} className="flex items-center gap-1.5 text-xs">
-                                  <Package className="w-3.5 h-3.5 text-[#00753A] dark:text-emerald-400 shrink-0" />
-                                  <span className="font-semibold text-slate-900 dark:text-slate-100">{g.nama}</span>
-                                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#E6F4EA] dark:bg-slate-800 text-[#00753A] dark:text-emerald-400 border border-emerald-200 dark:border-slate-700">
-                                    {g.totalQty} {g.satuan}
-                                  </span>
+                                <div key={i} className="flex flex-col gap-1">
+                                  <div className="flex items-center gap-1.5 text-xs flex-wrap">
+                                    <Package className="w-3.5 h-3.5 text-[#00753A] dark:text-emerald-400 shrink-0" />
+                                    <span className="font-semibold text-slate-900 dark:text-slate-100">{g.nama}</span>
+                                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#E6F4EA] dark:bg-slate-800 text-[#00753A] dark:text-emerald-400 border border-emerald-200 dark:border-slate-700 shrink-0">
+                                      {g.totalQty} {g.satuan}
+                                    </span>
+                                  </div>
+                                  {g.sns && g.sns.length > 0 && (
+                                    <div className="flex items-center gap-1 flex-wrap pl-5">
+                                      {g.sns.map((sn, si) => {
+                                        const isMatch = search.trim() && sn.toLowerCase().includes(search.toLowerCase().trim());
+                                        return (
+                                          <span
+                                            key={si}
+                                            className={`inline-flex items-center gap-1 font-mono text-[10px] px-1.5 py-0.5 rounded border transition-colors ${
+                                              isMatch
+                                                ? "bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-700 font-bold ring-1 ring-amber-400"
+                                                : "bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 font-medium"
+                                            }`}
+                                            title={`Serial Number: ${sn}`}
+                                          >
+                                            <span className="text-[9px] font-sans font-bold text-slate-400 dark:text-slate-500 uppercase">S/N:</span>
+                                            <span>{sn}</span>
+                                          </span>
+                                        );
+                                      })}
+                                    </div>
+                                  )}
                                 </div>
                               ))}
                             </div>

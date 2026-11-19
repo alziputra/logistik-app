@@ -55,131 +55,155 @@ const PreviewView = ({ formData = {}, items = [], activeTransaction = null, setV
   // Kalo data tujuan kosong (surat baru), tampilkan titik-titik (bukan hardcoded CPS METRO)
   const tujuanStr = isMasuk ? formData.tujuan || formData.penerimaInstansi || "LOGISTIK KANWIL VIII" : formData.tujuan || formData.outletTujuan || formData.pihak2Instansi || formData.penerimaInstansi || "........................";
 
+  const itemsPerPage = 8;
+  const itemPages = items.length
+    ? Array.from({ length: Math.ceil(items.length / itemsPerPage) }, (_, pageIndex) =>
+        items.slice(pageIndex * itemsPerPage, (pageIndex + 1) * itemsPerPage)
+      )
+    : [[]];
   const renderDocumentContent = () => (
-    <div className="p-5 sm:p-8 bg-white text-black flex flex-col justify-between min-h-225 sm:min-h-237.5 print:min-h-[270mm] print:max-h-[270mm] w-full min-w-150 sm:min-w-0" id="printable-area">
-      <div>
-        {/* Kop Surat Header */}
-        <div className="flex items-center justify-between pb-4 sm:pb-5">
-          {/* Pegadaian Official Logo */}
-          <div className="flex items-center">
-            <img
-              src="/logo-pegadaian.png"
-              alt="Logo Pegadaian"
-              className="h-10 sm:h-12 w-auto object-contain"
-              onError={(e) => {
-                e.target.src = "/logo-pegadaian.svg";
-              }}
-            />
-          </div>
+    <div id="printable-area">
+      {itemPages.map((pageItems, pageIndex) => {
+        const isFirstPage = pageIndex === 0;
+        const isLastPage = pageIndex === itemPages.length - 1;
+        const firstItemIndex = pageIndex * itemsPerPage;
 
-          {/* Department Title */}
-          <div className="text-right">
-            <h1 className="text-sm sm:text-base font-extrabold uppercase tracking-wider text-black leading-tight font-sans">DEPARTEMEN LOGISTIK</h1>
-            <p className="text-[10px] sm:text-xs text-gray-600 font-medium">Sistem Informasi Manajemen Barang</p>
-          </div>
-        </div>
+        return (
+          <section className="print-page bg-white text-black p-5 sm:p-8 w-full min-w-150 sm:min-w-0 min-h-225 sm:min-h-237.5" key={`print-page-${pageIndex}`}>
+            <header className="print-document-header flex items-center justify-between pb-2 border-b-[3px] border-black mb-5">
+              <img
+                src="/logo-pegadaian.png"
+                alt="Logo Pegadaian"
+                className="h-10 sm:h-12 w-auto object-contain print-logo"
+                onError={(e) => {
+                  e.target.src = "/logo-pegadaian.svg";
+                }}
+              />
+              <div className="text-right">
+                <h1 className="text-sm sm:text-base font-extrabold uppercase tracking-wider text-black leading-tight font-sans">DEPARTEMEN LOGISTIK</h1>
+                <p className="text-[10px] sm:text-xs text-gray-600 font-medium">Sistem Informasi Manajemen Barang</p>
+              </div>
+            </header>
 
-        <div className="border-b-[3px] border-black mb-6 sm:mb-8"></div>
+            <main className="print-page-content flex-1">
+              {isFirstPage && (
+                <>
+                  <div className="text-center mb-6 sm:mb-8">
+                    <h2 className="text-xs sm:text-sm font-extrabold underline uppercase text-black leading-tight tracking-wide">
+                      BERITA ACARA SERAH TERIMA {formData.jenisTransaksi ? formData.jenisTransaksi.toUpperCase() : "BARANG KELUAR"}
+                    </h2>
+                    <p className="text-[11px] sm:text-xs text-black mt-1 font-medium">
+                      Nomor: {formData.nomorSurat || (isMasuk ? `...../...../${new Date().getFullYear()}` : `...../00108.00/04/${new Date().getFullYear()}`)}
+                    </p>
+                  </div>
+                  <div className="bg-[#FFE600] px-3 py-1.5 mb-3.5 text-[11px] sm:text-xs font-bold text-black border border-black flex items-center gap-2">
+                    <span>Penerima Barang:</span>
+                    <span className="font-extrabold uppercase">{tujuanStr}</span>
+                  </div>
+                  <p className="text-[11px] sm:text-xs text-black leading-relaxed mb-3.5">
+                    Pada hari ini, tanggal <strong className="font-bold">{formatIndonesianDate(formData.tanggal)}</strong> bertempat di{" "}
+                    <strong className="font-bold">{formData.lokasi || "Jakarta"}</strong>, telah dilakukan serah terima barang dengan rincian sebagai berikut:
+                  </p>
+                </>
+              )}
 
-        {/* Document Title */}
-        <div className="text-center mb-6 sm:mb-8">
-          <h2 className="text-xs sm:text-sm font-extrabold underline uppercase text-black leading-tight tracking-wide">BERITA ACARA SERAH TERIMA {formData.jenisTransaksi ? formData.jenisTransaksi.toUpperCase() : "BARANG KELUAR"}</h2>
-          <p className="text-[11px] sm:text-xs text-black mt-1 font-medium">Nomor: {formData.nomorSurat || (isMasuk ? `...../...../${new Date().getFullYear()}` : `...../00108.00/04/${new Date().getFullYear()}`)}</p>
-        </div>
+              <table className="w-full table-fixed border-collapse mb-3.5 text-[11px] sm:text-xs border border-black">
+                <colgroup>
+                  <col className="w-[6%]" />
+                  <col className="w-[25%]" />
+                  <col className="w-[15%]" />
+                  <col className="w-[8%]" />
+                  <col className="w-[10%]" />
+                  <col className="w-[18%]" />
+                  <col className="w-[18%]" />
+                </colgroup>
+                <thead>
+                  <tr className="bg-gray-100 font-bold text-black border-b border-black">
+                    <th className="border border-black py-1.5 px-1.5 sm:px-2 text-center font-bold">No</th>
+                    <th className="border border-black py-1.5 px-1.5 sm:px-2 text-left font-bold">Nama Barang</th>
+                    <th className="border border-black py-1.5 px-1.5 sm:px-2 text-left font-bold">S/N</th>
+                    <th className="border border-black py-1.5 px-1.5 sm:px-2 text-center font-bold">Qty</th>
+                    <th className="border border-black py-1.5 px-1.5 sm:px-2 text-center font-bold">Satuan</th>
+                    <th className="border border-black py-1.5 px-1.5 sm:px-2 text-left font-bold">{isMasuk ? "Outlet / Asal" : "Outlet Tujuan"}</th>
+                    <th className="border border-black py-1.5 px-1.5 sm:px-2 text-left font-bold">Keterangan</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pageItems.map((item, index) => (
+                    <tr key={item.id || firstItemIndex + index} className="text-black">
+                      <td className="border border-black py-1.5 px-1.5 sm:px-2 text-center">{firstItemIndex + index + 1}</td>
+                      <td className="border border-black py-1.5 px-1.5 sm:px-2 font-medium">{item.namaBarang || item.nama}</td>
+                      <td className="border border-black py-1.5 px-1.5 sm:px-2 font-mono text-[10px] sm:text-[11px]">{item.sn || "-"}</td>
+                      <td className="border border-black py-1.5 px-1.5 sm:px-2 text-center font-bold">{item.jumlah || item.kuantitas}</td>
+                      <td className="border border-black py-1.5 px-1.5 sm:px-2 text-center">{item.satuan || "Unit"}</td>
+                      <td className="border border-black py-1.5 px-1.5 sm:px-2 uppercase">
+                        {item.outlet || (isMasuk ? formData.asalOutlet || "LOGISTIK KANWIL VIII" : tujuanStr !== "........................" ? tujuanStr : "-")}
+                      </td>
+                      <td className="border border-black py-1.5 px-1.5 sm:px-2">{item.keterangan || "-"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
 
-        {/* Yellow Banner 1: Penerima Barang */}
-        <div className="bg-[#FFE600] px-3 py-1.5 mb-3.5 text-[11px] sm:text-xs font-bold text-black border border-black flex items-center gap-2">
-          <span>Penerima Barang:</span>
-          <span className="font-extrabold uppercase">{tujuanStr}</span>
-        </div>
+              {isLastPage && (
+                <>
+                  <p className="text-[11px] sm:text-xs text-black leading-relaxed mb-3.5">
+                    Demikian Berita Acara Serah Terima Barang ini dibuat dengan sebenarnya dalam keadaan sadar dan tanpa paksaan dari pihak manapun, untuk dapat dipergunakan sebagaimana mestinya.
+                  </p>
+                  <div className="bg-[#FFE600] px-3 py-1.5 mb-4 sm:mb-6 text-[11px] sm:text-xs font-bold text-black border border-black">
+                    NOTE : MOHON UNTUK DISIMPAN SEBAGAI BUKTI SAH SERAH TERIMA BARANG
+                  </div>
+                  <div className="flex justify-between items-start text-[10px] sm:text-xs text-black mb-4 sm:mb-6">
+                    <div className="text-left w-1/3">
+                      <p className="font-semibold mb-14 sm:mb-16">{isMasuk ? "Yang Menyerahkan," : "Yang Menerima,"}</p>
+                      <p className="font-bold underline uppercase text-black wrap-break-word">
+                        {isMasuk ? formData.pihak1Nama || formData.pengirimNama || "........................" : formData.pihak2Nama || formData.penerimaNama || "........................"}
+                      </p>
+                      <p className="text-[9px] sm:text-[11px] text-gray-700 leading-tight mt-0.5">
+                        {isMasuk ? formData.pihak1Jabatan || formData.pengirimJabatan || "" : formData.pihak2Jabatan || formData.penerimaJabatan || ""}
+                      </p>
+                    </div>
+                    <div className="text-center w-1/3">
+                      <p className="font-semibold mb-14 sm:mb-16">{isMasuk ? "Yang Menerima," : "Yang Menyerahkan,"}</p>
+                      <p className="font-bold underline uppercase text-black wrap-break-word">
+                        {isMasuk ? formData.pihak2Nama || formData.penerimaNama || "EVI NOVIAWATI" : formData.pihak1Nama || formData.pengirimNama || "EVI NOVIAWATI"}
+                      </p>
+                      <p className="text-[9px] sm:text-[11px] text-gray-700 leading-tight mt-0.5">
+                        {isMasuk ? formData.pihak2Jabatan || formData.penerimaJabatan || "Officer" : formData.pihak1Jabatan || formData.pengirimJabatan || "Officer"}
+                      </p>
+                    </div>
+                    <div className="text-right w-1/3">
+                      <p className="font-semibold mb-14 sm:mb-16">Mengetahui,</p>
+                      <p className="font-bold underline uppercase text-black wrap-break-word">{formData.pihakMengetahuiNama || formData.mengetahuiNama || "ZONI RAHMAWAN PUTRA"}</p>
+                      <p className="text-[9px] sm:text-[11px] text-gray-600 leading-tight mt-0.5">
+                        {formData.pihakMengetahuiJabatan || formData.mengetahuiJabatan || "Kabag Pengadaan dan Logistik"}
+                      </p>
+                    </div>
+                  </div>
+                </>
+              )}
+            </main>
 
-        {/* Opening Paragraph */}
-        <p className="text-[11px] sm:text-xs text-black leading-relaxed mb-3.5">
-          Pada hari ini, tanggal <strong className="font-bold">{formatIndonesianDate(formData.tanggal)}</strong> bertempat di <strong className="font-bold">{formData.lokasi || "Jakarta"}</strong>, telah dilakukan serah terima barang dengan
-          rincian sebagai berikut:
-        </p>
-
-        {/* Items Table */}
-        <table className="w-full border-collapse mb-3.5 text-[11px] sm:text-xs border border-black">
-          <thead>
-            <tr className="bg-gray-100 font-bold text-black border-b border-black">
-              <th className="border border-black py-1.5 px-1.5 sm:px-2 text-center w-[6%] font-bold">No</th>
-              <th className="border border-black py-1.5 px-1.5 sm:px-2 text-left w-[25%] font-bold">Nama Barang</th>
-              <th className="border border-black py-1.5 px-1.5 sm:px-2 text-left w-[15%] font-bold">S/N</th>
-              <th className="border border-black py-1.5 px-1.5 sm:px-2 text-center w-[8%] font-bold">Qty</th>
-              <th className="border border-black py-1.5 px-1.5 sm:px-2 text-center w-[10%] font-bold">Satuan</th>
-              <th className="border border-black py-1.5 px-1.5 sm:px-2 text-left w-[18%] font-bold">{isMasuk ? "Outlet / Asal" : "Outlet Tujuan"}</th>
-              <th className="border border-black py-1.5 px-1.5 sm:px-2 text-left w-[18%] font-bold">Keterangan</th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((item, index) => (
-              <tr key={item.id || index} className="text-black">
-                <td className="border border-black py-1.5 px-1.5 sm:px-2 text-center">{index + 1}</td>
-                <td className="border border-black py-1.5 px-1.5 sm:px-2 font-medium">{item.namaBarang || item.nama}</td>
-                <td className="border border-black py-1.5 px-1.5 sm:px-2 font-mono text-[10px] sm:text-[11px]">{item.sn || "-"}</td>
-                <td className="border border-black py-1.5 px-1.5 sm:px-2 text-center font-bold">{item.jumlah || item.kuantitas}</td>
-                <td className="border border-black py-1.5 px-1.5 sm:px-2 text-center">{item.satuan || "Unit"}</td>
-                <td className="border border-black py-1.5 px-1.5 sm:px-2 uppercase">{item.outlet || (isMasuk ? formData.asalOutlet || "LOGISTIK KANWIL VIII" : tujuanStr !== "........................" ? tujuanStr : "-")}</td>
-                <td className="border border-black py-1.5 px-1.5 sm:px-2">{item.keterangan || "-"}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-
-        {/* Closing Paragraph */}
-        <p className="text-[11px] sm:text-xs text-black leading-relaxed mb-3.5">
-          Demikian Berita Acara Serah Terima Barang ini dibuat dengan sebenarnya dalam keadaan sadar dan tanpa paksaan dari pihak manapun, untuk dapat dipergunakan sebagaimana mestinya.
-        </p>
-
-        {/* Yellow Banner 2: NOTE */}
-        <div className="bg-[#FFE600] px-3 py-1.5 mb-4 sm:mb-6 text-[11px] sm:text-xs font-bold text-black border border-black">NOTE : MOHON UNTUK DISIMPAN SEBAGAI BUKTI SAH SERAH TERIMA BARANG</div>
-
-        {/* Signature Section: 3 Kolom untuk Surat Masuk & Surat Keluar */}
-        <div className="flex justify-between items-start text-[10px] sm:text-xs text-black mb-4 sm:mb-6">
-          {/* Kolom Kiri: Rata Kiri */}
-          <div className="text-left w-1/3">
-            <p className="font-semibold mb-14 sm:mb-16">{isMasuk ? "Yang Menyerahkan," : "Yang Menerima,"}</p>
-            <p className="font-bold underline uppercase text-black wrap-break-word">
-              {isMasuk ? formData.pihak1Nama || formData.pengirimNama || "........................" : formData.pihak2Nama || formData.penerimaNama || "........................"}
-            </p>
-            <p className="text-[9px] sm:text-[11px] text-gray-700 leading-tight mt-0.5">{isMasuk ? formData.pihak1Jabatan || formData.pengirimJabatan || "" : formData.pihak2Jabatan || formData.penerimaJabatan || ""}</p>
-          </div>
-
-          {/* Kolom Tengah: Rata Tengah */}
-          <div className="text-center w-1/3">
-            <p className="font-semibold mb-14 sm:mb-16">{isMasuk ? "Yang Menerima," : "Yang Menyerahkan,"}</p>
-            <p className="font-bold underline uppercase text-black wrap-break-word">{isMasuk ? formData.pihak2Nama || formData.penerimaNama || "EVI NOVIAWATI" : formData.pihak1Nama || formData.pengirimNama || "EVI NOVIAWATI"}</p>
-            <p className="text-[9px] sm:text-[11px] text-gray-700 leading-tight mt-0.5">{isMasuk ? formData.pihak2Jabatan || formData.penerimaJabatan || "Officer" : formData.pihak1Jabatan || formData.pengirimJabatan || "Officer"}</p>
-          </div>
-
-          {/* Kolom Kanan: Rata Kanan */}
-          <div className="text-right w-1/3">
-            <p className="font-semibold mb-14 sm:mb-16">Mengetahui,</p>
-            <p className="font-bold underline uppercase text-black wrap-break-word">{formData.pihakMengetahuiNama || formData.mengetahuiNama || "ZONI RAHMAWAN PUTRA"}</p>
-            <p className="text-[9px] sm:text-[11px] text-gray-600 leading-tight mt-0.5">{formData.pihakMengetahuiJabatan || formData.mengetahuiJabatan || "Kabag Pengadaan dan Logistik"}</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Official Footer PT PEGADAIAN - Pinned to bottom of A4 paper */}
-      <div className="official-footer pt-1.5 border-t-2 border-black text-black mt-auto pb-0.5">
-        <p className="font-bold text-xs uppercase mb-0.5">PT. PEGADAIAN</p>
-        <p className="text-[10px] sm:text-[11px] text-gray-700 leading-tight">Kantor Wilayah VIII Jakarta 1</p>
-        <p className="text-[10px] sm:text-[11px] text-gray-700 leading-tight">Jl. Senen Raya No. 36 Jakarta Pusat 10410</p>
-        <p className="text-[10px] sm:text-[11px] text-gray-700 leading-tight">Telp : (021) 3840229 &nbsp;&nbsp;&nbsp;&nbsp; Fax : (021) 3454116</p>
-      </div>
+            <footer className="official-footer mt-auto pt-1.5 border-t-2 border-black text-black pb-0.5">
+              <p className="font-bold text-xs uppercase mb-0.5">PT. PEGADAIAN</p>
+              <p className="text-[10px] sm:text-[11px] text-gray-700 leading-tight">Kantor Wilayah VIII Jakarta 1</p>
+              <p className="text-[10px] sm:text-[11px] text-gray-700 leading-tight">Jl. Senen Raya No. 36 Jakarta Pusat 10410</p>
+              <p className="text-[10px] sm:text-[11px] text-gray-700 leading-tight">Telp : (021) 3840229 &nbsp;&nbsp;&nbsp;&nbsp; Fax : (021) 3454116</p>
+            </footer>
+          </section>
+        );
+      })}
     </div>
   );
 
   return (
     <div className="w-full pt-5 sm:pt-2 pb-6 print:p-0">
-      {/* Strict A4 Single-Page Print Specific CSS Overrides */}
+      {/* A4 print styles keep long item lists flowing across pages. */}
       <style>{`
         @media print {
           @page {
             size: A4 portrait;
-            margin: 5mm 8mm 8mm 8mm;
+            margin: 10mm 8mm;
           }
           html, body, #root, main, section, article {
             margin: 0 !important;
@@ -196,25 +220,67 @@ const PreviewView = ({ formData = {}, items = [], activeTransaction = null, setV
             visibility: visible !important;
           }
           #printable-area {
-            position: fixed !important;
-            left: 0 !important;
-            top: 0 !important;
+            position: static !important;
             width: 100% !important;
             max-width: 100% !important;
-            height: 100% !important;
-            max-height: 100% !important;
+            height: auto !important;
+            min-height: 0 !important;
+            max-height: none !important;
             margin: 0 !important;
-            padding: 15px 25px 12px 25px !important;
+            padding: 0 !important;
             box-shadow: none !important;
             border: none !important;
             border-radius: 0 !important;
             background: #ffffff !important;
+            display: block !important;
+            box-sizing: border-box !important;
+            page-break-inside: auto !important;
+            break-inside: auto !important;
+          }
+          #printable-area > .print-page {
             display: flex !important;
             flex-direction: column !important;
-            justify-content: space-between !important;
+            width: 100% !important;
+            height: 277mm !important;
+            min-height: 277mm !important;
+            max-height: 277mm !important;
+            margin: 0 !important;
+            padding: 0 8mm !important;
             box-sizing: border-box !important;
+            overflow: visible !important;
+            page-break-after: always !important;
+            break-after: page !important;
             page-break-inside: avoid !important;
             break-inside: avoid !important;
+          }
+          #printable-area > .print-page:last-child {
+            page-break-after: auto !important;
+            break-after: auto !important;
+          }
+          .print-document-header {
+            flex: 0 0 18mm !important;
+            height: 18mm !important;
+            min-height: 18mm !important;
+            box-sizing: border-box !important;
+          }
+          .print-logo {
+            height: 9mm !important;
+          }
+          .print-page-content {
+            flex: 1 1 auto !important;
+            min-height: 0 !important;
+            overflow: visible !important;
+          }
+          .official-footer {
+            flex: 0 0 18mm !important;
+            height: 18mm !important;
+            min-height: 18mm !important;
+            margin-top: auto !important;
+            box-sizing: border-box !important;
+          }
+          .print-wrapper,
+          .print-wrapper > div {
+            overflow: visible !important;
           }
           .bg-\\[\\#FFE600\\] {
             background-color: #FFE600 !important;
@@ -226,14 +292,17 @@ const PreviewView = ({ formData = {}, items = [], activeTransaction = null, setV
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
           }
-          table, tr, td, th {
-            page-break-inside: avoid !important;
+          #printable-area table {
+            width: 100% !important;
+            table-layout: fixed !important;
+            border-collapse: collapse !important;
+            page-break-inside: auto !important;
+            break-inside: auto !important;
           }
-          .official-footer {
-            margin-top: auto !important;
-            padding-top: 4px !important;
-            padding-bottom: 0px !important;
-            border-top: 2px solid #000000 !important;
+          #printable-area table thead {
+            display: table-header-group !important;
+          }
+          #printable-area table tr {
             page-break-inside: avoid !important;
             break-inside: avoid !important;
           }

@@ -23,6 +23,7 @@ import {
   Tag,
 } from "lucide-react";
 import { addInventory, updateInventory, deleteInventory } from "../../services/inventoryService";
+import { syncKomputerWithBarang } from "../../services/komputerService";
 import BarangFormModal from "./BarangFormModal";
 import { useNotification } from "../../context/NotificationContext";
 import ExcelActionButtons from "../Common/ExcelActionButtons";
@@ -33,6 +34,7 @@ import { BARANG_CATEGORIES, getCategoryBadgeStyle } from "../../constants/barang
 export default function MasterBarang({
   inventory = [],
   vendors = [],
+  computers = [],
   spkList = [],
   userRole = "admin",
   loadAllData,
@@ -252,7 +254,16 @@ export default function MasterBarang({
     try {
       if (editingInv) {
         await updateInventory(editingInv.id, payload);
-        showSuccess("Berhasil Memperbarui Data!", `Data barang "${payload.nama}" berhasil diperbarui.`);
+        let syncMsg = "";
+        try {
+          const syncedCount = await syncKomputerWithBarang(editingInv, payload, computers);
+          if (syncedCount > 0) {
+            syncMsg = ` dan ${syncedCount} data komputer terkait berhasil disinkronkan`;
+          }
+        } catch (syncErr) {
+          console.warn("Gagal sinkronisasi komputer:", syncErr);
+        }
+        showSuccess("Berhasil Memperbarui Data!", `Data barang "${payload.nama}" berhasil diperbarui${syncMsg}.`);
       } else {
         await addInventory(payload);
         showSuccess("Berhasil Menambahkan Data!", `Data barang "${payload.nama}" berhasil ditambahkan ke katalog master.`);

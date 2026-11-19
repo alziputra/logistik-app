@@ -86,6 +86,43 @@ export const updateKomputer = async (id, formData) => {
   return updateDocumentData(PATHS[0], id, payload);
 };
 
+export const syncKomputerWithBarang = async (previousBarang, updatedBarang, computers = []) => {
+  const previousName = String(previousBarang?.nama || "").trim().toLocaleLowerCase();
+  if (!previousBarang?.id || !previousName || !Array.isArray(computers)) return 0;
+
+  const relatedComputers = computers.filter((computer) => {
+    const linkedBarangId = computer.inventoryId || computer.barangId || computer.idBarang;
+    if (linkedBarangId) return String(linkedBarangId) === String(previousBarang.id);
+
+    return [computer.produk, computer.namaUnit, computer.nama, computer.nama_barang].some(
+      (name) => String(name || "").trim().toLocaleLowerCase() === previousName
+    );
+  });
+
+  await Promise.all(
+    relatedComputers.map((computer) => {
+      if (!computer.id) {
+        throw new Error("Data komputer terkait tidak memiliki ID.");
+      }
+
+      const vendor = updatedBarang.vendor_nama || "-";
+      return updateKomputer(computer.id, {
+        ...computer,
+        produk: updatedBarang.nama,
+        namaUnit: updatedBarang.nama,
+        penyedia: vendor,
+        vendor,
+        no_spk: updatedBarang.no_spk || "",
+        tanggalMulai: updatedBarang.tanggal_mulai || "",
+        tanggalSelesai: updatedBarang.tanggal_selesai || "",
+        status: updatedBarang.status || computer.status,
+      });
+    })
+  );
+
+  return relatedComputers.length;
+};
+
 export const deleteKomputer = async (id) => {
   return deleteDocumentData(PATHS[0], id);
 };
@@ -97,4 +134,3 @@ export const importKomputerCSV = async (rows) => {
 export const batchUpsertKomputer = async (items) => {
   return batchUpsertDocuments(PATHS[0], items);
 };
-

@@ -10,6 +10,7 @@ export default function DataMaster(props) {
       <MasterBarang
         inventory={props.inventory || []}
         vendors={props.vendors || []}
+        computers={props.computers || []}
         spkList={props.spkPksList || props.spkHistory || []}
         userRole={props.userRole}
         loadAllData={props.loadAllData}

@@ -1,6 +1,6 @@
 // Navbar.jsx - Responsive Sidebar & Mobile Accordion Navigation (Refactored Clean Code)
 import React, { useState, useEffect } from "react";
-import { ChevronDown, List, Box, Sun, Moon, X } from "lucide-react";
+import { ChevronDown, List, Sun, Moon, X } from "lucide-react";
 import NotificationBell from "./NotificationBell";
 import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
@@ -13,11 +13,11 @@ function NavItem({ item, isActive, onClick, isMobile = false }) {
       onClick={onClick}
       className={`w-full px-3 py-2 rounded-xl flex items-center gap-2.5 text-left transition-all cursor-pointer ${
         isActive
-          ? "bg-[#E6F4EA] dark:bg-emerald-950/80 text-[#00753A] dark:text-emerald-400 font-bold border border-emerald-200 dark:border-emerald-800/40 shadow-xs"
+          ? "bg-[#279969]/15 dark:bg-[#279969]/25 text-[#0d5c3a] dark:text-emerald-200 font-bold border border-[#279969]/25 dark:border-[#279969]/40 shadow-xs"
           : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60"
       }`}
     >
-      <div className={`rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-[#00753A] dark:text-emerald-400 shrink-0 ${isMobile ? "p-1 rounded-md" : "p-2"}`}>
+      <div className={`rounded-xl bg-[#279969]/10 dark:bg-[#279969]/20 text-[#0d5c3a] dark:text-emerald-300 shrink-0 ${isMobile ? "p-1 rounded-md" : "p-2"}`}>
         <Icon className={isMobile ? "w-3.5 h-3.5" : "w-4 h-4"} />
       </div>
       <div className="flex flex-col min-w-0">
@@ -34,7 +34,7 @@ function NavGroup({ item, view, isOpen, onToggle, onSelect, isMobile = false }) 
     <div>
       <button onClick={onToggle} className="w-full px-3 py-2 rounded-xl flex items-center justify-between text-left text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/50 transition-colors cursor-pointer">
         <div className="flex items-center gap-2.5">
-          <div className={`rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-[#00753A] dark:text-emerald-400 shrink-0 ${isMobile ? "p-1 rounded-md" : "p-2"}`}>
+          <div className={`rounded-xl bg-[#279969]/10 dark:bg-[#279969]/20 text-[#0d5c3a] dark:text-emerald-300 shrink-0 ${isMobile ? "p-1 rounded-md" : "p-2"}`}>
             <Icon className={isMobile ? "w-3.5 h-3.5" : "w-4 h-4"} />
           </div>
           <div className="flex flex-col min-w-0">
@@ -42,10 +42,10 @@ function NavGroup({ item, view, isOpen, onToggle, onSelect, isMobile = false }) 
             {!isMobile && item.desc && <span className="text-[10px] text-slate-400 dark:text-slate-500 font-normal leading-tight mt-0.5">{item.desc}</span>}
           </div>
         </div>
-        <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${isOpen ? "rotate-180 text-[#00753A]" : ""}`} />
+        <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${isOpen ? "rotate-180 text-[#0d5c3a]" : ""}`} />
       </button>
       {isOpen && (
-        <div className="ml-4 pl-3 py-1 space-y-1 text-xs border-l-2 border-emerald-500/20 dark:border-emerald-500/30 my-1">
+        <div className="ml-4 pl-3 py-1 space-y-1 text-xs border-l-2 border-[#279969]/25 dark:border-[#279969]/35 my-1">
           {item.subItems.map((sub) => {
             const isActive = view === sub.id;
             return (
@@ -53,10 +53,10 @@ function NavGroup({ item, view, isOpen, onToggle, onSelect, isMobile = false }) 
                 key={sub.id}
                 onClick={() => onSelect(sub.id)}
                 className={`w-full px-2.5 py-1.5 rounded-lg text-left flex items-start gap-2 transition-all cursor-pointer ${
-                  isActive ? "bg-[#E6F4EA] dark:bg-emerald-950/80 text-[#00753A] dark:text-emerald-400 font-bold" : "text-slate-600 dark:text-slate-400 hover:text-[#00753A]"
+                  isActive ? "bg-[#279969]/15 dark:bg-[#279969]/25 text-[#0d5c3a] dark:text-emerald-200 font-bold" : "text-slate-600 dark:text-slate-400 hover:text-[#0d5c3a]"
                 }`}
               >
-                <span className={`w-1.5 h-1.5 rounded-full mt-1.5 shrink-0 ${isActive ? "bg-[#00753A] dark:bg-emerald-400" : "bg-slate-300 dark:bg-slate-600"}`} />
+                <span className={`w-1.5 h-1.5 rounded-full mt-1.5 shrink-0 ${isActive ? "bg-[#279969] dark:bg-emerald-400" : "bg-slate-300 dark:bg-slate-600"}`} />
                 <div className="flex flex-col min-w-0">
                   <span className="font-semibold text-xs leading-tight">{sub.label}</span>
                   <span className="text-[10px] text-slate-400 dark:text-slate-500 font-normal leading-tight mt-0.5">{sub.desc}</span>
@@ -168,16 +168,16 @@ export default function Navbar({
   return (
     <>
       {/* Mobile Topbar */}
-      <div className="md:hidden fixed top-0 left-0 right-0 h-16 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-4 z-30 print:hidden shadow-sm transition-colors">
+      <div className="md:hidden fixed top-0 left-0 right-0 h-16 bg-white dark:bg-[#061910] border-b border-slate-200 dark:border-[#213527] flex items-center justify-between px-4 z-30 print:hidden shadow-sm transition-colors">
         <div className="flex items-center gap-2">
           <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="p-1.5 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer flex items-center justify-center">
             <List className="w-6 h-6" />
           </button>
-          <div className="flex items-center gap-2">
-            <div className="bg-blue-600 p-1.5 rounded-lg text-white">
-              <Box className="w-5 h-5" />
-            </div>
-            <span className="font-bold text-lg text-slate-900 dark:text-slate-100 tracking-tight">LogistikKu</span>
+          <div className="flex items-center gap-2.5">
+            <img src="/logo-smartlog.png" alt="SMARTLOG" className="w-9 h-9 object-contain" />
+            <span className="font-extrabold text-lg tracking-tight text-[#0d5c3a] dark:text-[#22c55e]">
+              SMART<span className="text-[#4ade80]">LOG</span>
+            </span>
           </div>
         </div>
         <div className="flex items-center gap-3">
@@ -186,7 +186,7 @@ export default function Navbar({
             title={theme === "dark" ? "Ganti ke Tema Terang" : "Ganti ke Tema Gelap"}
             className="p-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-amber-500 dark:text-amber-400 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer flex items-center justify-center transition-colors"
           >
-            {theme === "dark" ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5 text-indigo-600" />}
+            {theme === "dark" ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5 text-[#0d5c3a]" />}
           </button>
           <NotificationBell
             printers={printers}
@@ -211,11 +211,11 @@ export default function Navbar({
       {isSidebarOpen && <div className="md:hidden fixed inset-0 bg-black/60 z-40 print:hidden transition-opacity" onClick={closeMenu} />}
 
       {/* NARROW ICON RAIL (DESKTOP SISI PALING KIRI - HIJAU PEGADAIAN) */}
-      <div className="hidden md:flex fixed top-0 left-0 bottom-0 w-20 bg-[#00753A] text-white flex-col items-center py-4 z-50 print:hidden shadow-md border-r border-[#005c2e]">
+      <div className="hidden md:flex fixed top-0 left-0 bottom-0 w-20 bg-gradient-to-b from-[#0d5c3a] via-[#137447] to-[#083c25] dark:from-[#052819] dark:via-[#073622] dark:to-[#03140d] text-white flex-col items-center py-4 z-50 print:hidden shadow-xl border-r border-white/10">
         {/* Toggle Hamburger Button */}
         <button
           onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-          className="p-2.5 text-emerald-100 hover:text-white hover:bg-[#005c2e] rounded-xl transition-all cursor-pointer mb-6 active:scale-95"
+          className="p-2.5 text-emerald-100 hover:text-white hover:bg-white/10 rounded-xl transition-all cursor-pointer mb-6 active:scale-95"
           title={isSidebarOpen ? "Sembunyikan Menu" : "Tampilkan Menu"}
         >
           <List className="w-6 h-6" />
@@ -235,7 +235,7 @@ export default function Navbar({
                   if (!isSidebarOpen) setIsSidebarOpen(true);
                 }}
                 className={`flex flex-col items-center justify-center p-2 rounded-xl text-[10px] font-bold gap-1 transition-all cursor-pointer w-16 py-2.5 ${
-                  isSelected ? "bg-white text-[#00753A] shadow-md font-extrabold scale-105" : "text-emerald-100/90 hover:text-white hover:bg-[#005c2e]"
+                  isSelected ? "bg-white text-[#0d5c3a] shadow-md font-extrabold scale-105" : "text-emerald-100/90 hover:text-white hover:bg-white/10"
                 }`}
                 title={cat.label}
               >
@@ -249,17 +249,20 @@ export default function Navbar({
 
       {/* MAIN SUB-MENU SIDEBAR PANEL (DRAWER MOBILE & DESKTOP) */}
       <aside
-        className={`fixed top-0 left-0 md:left-20 h-screen w-72 md:w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 print:hidden flex flex-col z-50 md:z-40 shadow-2xl md:shadow-xl transition-transform duration-300 ease-in-out ${
+        className={`fixed top-0 left-0 md:left-20 h-screen w-72 md:w-64 bg-slate-50/95 dark:bg-[#0c1410]/95 backdrop-blur-md border-r border-slate-200/80 dark:border-[#213527] print:hidden flex flex-col z-50 md:z-40 shadow-2xl md:shadow-xl transition-transform duration-300 ease-in-out ${
           isSidebarOpen ? "translate-x-0" : "-translate-x-full md:-translate-x-full"
         }`}
       >
         {/* Header Drawer LogistikKu */}
-        <div className="flex items-center justify-between px-5 h-16 md:h-20 border-b border-slate-200 dark:border-slate-800 shrink-0">
+        <div className="flex items-center justify-between px-5 h-16 md:h-20 border-b border-slate-200/80 dark:border-[#213527] shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="bg-[#00753A] text-white p-1.5 rounded-lg">
-              <Box className="w-5 h-5 shrink-0" />
+            <img src="/logo-smartlog.png" alt="SMARTLOG" className="w-9 h-9 object-contain" />
+            <div>
+              <span className="font-extrabold text-sm tracking-tight text-[#0d5c3a] dark:text-[#22c55e]">
+                SMART<span className="text-[#4ade80]">LOG</span>
+              </span>
+              <span className="block text-[9px] font-semibold text-slate-500 uppercase tracking-widest leading-none mt-0.5">Logistik &amp; Umum</span>
             </div>
-            <span className="font-bold text-lg text-slate-900 dark:text-slate-100 tracking-tight">LogistikKu</span>
           </div>
 
           <button onClick={closeMenu} className="md:hidden p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer">
@@ -278,12 +281,16 @@ export default function Navbar({
                 <div key={cat.id} className="border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden transition-all shadow-xs">
                   <button onClick={() => toggleMobileCategory(cat.id)} className="w-full px-3.5 py-3 bg-slate-50 dark:bg-slate-800/80 flex items-center justify-between text-left font-bold text-slate-800 dark:text-slate-200 cursor-pointer">
                     <div className="flex items-center gap-2.5">
-                      <Icon className="w-4 h-4 text-[#00753A] dark:text-emerald-400 shrink-0" />
+                      <Icon className="w-4 h-4 text-[#0d5c3a] dark:text-emerald-400 shrink-0" />
                       <span className="text-xs">{cat.label}</span>
                     </div>
-                    <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${isOpen ? "rotate-180 text-[#00753A]" : ""}`} />
+                    <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${isOpen ? "rotate-180 text-[#0d5c3a]" : ""}`} />
                   </button>
-                  {isOpen && <div className="p-2 space-y-1 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800/80 animate-in fade-in duration-150">{renderNavItems(cat.items, true)}</div>}
+                  {isOpen && (
+                    <div className="p-2 space-y-1 bg-white dark:bg-[#0c1410] border-t border-slate-100 dark:border-[#213527] animate-in fade-in duration-150">
+                      {renderNavItems(cat.items, true)}
+                    </div>
+                  )}
                 </div>
               );
             })}
@@ -292,7 +299,7 @@ export default function Navbar({
           {/* TAMPILAN DESKTOP: SINGLE CATEGORY PANEL (hidden md:block) */}
           <div className="hidden md:block">
             <div className="space-y-1.5 animate-in fade-in duration-200">
-              <div className="px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#00753A] dark:text-emerald-400">{activeCategoryConfig.categoryTitle}</div>
+              <div className="px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#0d5c3a] dark:text-emerald-400">{activeCategoryConfig.categoryTitle}</div>
               {renderNavItems(activeCategoryConfig.items, false)}
             </div>
           </div>

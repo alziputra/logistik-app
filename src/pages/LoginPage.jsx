@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Package, Lock, Mail, LogIn, AlertCircle, Sun, Moon, ShieldAlert, User, UserPlus, CheckCircle2, Eye, EyeOff } from "lucide-react";
+import { Lock, Mail, LogIn, AlertCircle, Sun, Moon, ShieldAlert, User, UserPlus, CheckCircle2, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
 import ServerStatusPill from "../components/Notification/ServerStatusPill";
@@ -103,7 +103,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-center items-center py-10 px-4 sm:px-6 lg:px-8 font-sans relative overflow-hidden bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-300">
+    <div className="min-h-screen flex flex-col justify-center items-center py-10 px-4 sm:px-6 lg:px-8 font-sans relative overflow-hidden bg-[#18392b] text-slate-900 dark:text-slate-100 transition-colors duration-300">
       {/* Background Decorators */}
       <div className="absolute -top-40 -left-40 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
       <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl pointer-events-none"></div>
@@ -127,7 +127,7 @@ export default function LoginPage() {
             </>
           ) : (
             <>
-              <Moon className="w-4 h-4 text-indigo-600" />
+              <Moon className="w-4 h-4 text-[#0d5c3a]" />
               <span>Gelap</span>
             </>
           )}
@@ -137,11 +137,11 @@ export default function LoginPage() {
       {/* Konten Utama */}
       <div className="relative z-10 w-full sm:max-w-md">
         <div className="text-center mb-6">
-          <div className="inline-flex bg-linear-to-tr from-emerald-600 to-teal-500 p-3.5 rounded-2xl mb-3 shadow-xl shadow-emerald-600/20 ring-1 ring-emerald-400/30">
-            <Package className="w-9 h-9 text-white" />
+          <div className="inline-flex bg-white p-2 rounded-2xl mb-3 shadow-xl shadow-emerald-950/20 ring-1 ring-emerald-400/30">
+            <img src="/logo-smartlog.png" alt="SMARTLOG" className="w-14 h-14 object-contain" />
           </div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">Logistik Pegadaian</h2>
-          <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400 font-medium">Sistem Informasi Manajemen Aset & Logistik</p>
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">SMARTLOG</h2>
+          <p className="mt-1 text-xs sm:text-sm text-emerald-100 font-medium">Smart Logistics Information System</p>
         </div>
 
         {/* Kartu Form */}

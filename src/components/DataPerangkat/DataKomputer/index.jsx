@@ -43,18 +43,12 @@ export default function DataKomputer({
 
   const filterKomputerFn = useCallback((item, search, statusFilter) => {
     const q = (search || "").toLowerCase();
-    const matchSearch =
-      item.produk?.toLowerCase().includes(q) ||
-      item.sn?.toLowerCase().includes(q) ||
-      item.outlet?.toLowerCase().includes(q) ||
-      item.idOutlet?.toLowerCase().includes(q) ||
-      item.hostname?.toLowerCase().includes(q) ||
-      item.username?.toLowerCase().includes(q) ||
-      item.ipAddress?.toLowerCase().includes(q) ||
-      item.macAddress?.toLowerCase().includes(q) ||
-      item.no_spk?.toLowerCase().includes(q) ||
-      item.vendor?.toLowerCase().includes(q) ||
-      item.penyedia?.toLowerCase().includes(q);
+    const matchSearch = !q || [
+      item.idOutlet, item.outlet, item.username, item.hostname, item.produk,
+      item.sn, item.no_spk, item.tanggalMulai, item.tanggalSelesai,
+      item.ipAddress, item.macAddress, item.ram, item.cpu, item.storage,
+      item.os, item.osVersion, item.lastUpdate, item.timeUpdate,
+    ].some((value) => String(value ?? "").toLowerCase().includes(q));
 
     let matchFilter = true;
     if (statusFilter === "warning" || statusFilter === "Sewa Habis" || statusFilter === "Habis") {
@@ -171,14 +165,13 @@ export default function DataKomputer({
             data={filteredData}
             fileName="Data_Komputer_Pegadaian"
             headersMap={{
-              idOutlet: "Outlet Id",
+              idOutlet: "Kode Outlet",
               outlet: "Nama Outlet",
               username: "Username",
               hostname: "Hostname",
               produk: "Product Hardware",
               sn: "Serial Number",
               no_spk: "SPK",
-              penyedia: "Penyedia / Vendor",
               tanggalMulai: "Awal Sewa",
               tanggalSelesai: "Akhir Sewa",
               ipAddress: "Ip Address",
@@ -199,7 +192,6 @@ export default function DataKomputer({
               produk: "Dell Pro Slim QCS1250",
               sn: "8V63PD4",
               no_spk: "642/00108.04/2026",
-              penyedia: "PT PESONA OPTIMA JASA",
               tanggalMulai: "05 Maret 2026",
               tanggalSelesai: "05 Maret 2028",
               ipAddress: "10.81.182.30",
@@ -244,7 +236,8 @@ export default function DataKomputer({
                 const keys = [
                   "idOutlet", "outlet", "username", "hostname", "produk", "sn",
                   "no_spk", "penyedia", "tanggalMulai", "tanggalSelesai", "ipAddress", "macAddress",
-                  "ram", "cpu", "storage", "os", "osVersion", "kondisi", "status"
+                  "ram", "cpu", "storage", "os", "osVersion", "lastUpdate",
+                  "timeUpdate", "kondisi", "status", "keterangan"
                 ];
                 return keys.some((k) => {
                   const v1 = String(existing[k] ?? "").trim().toLowerCase();
@@ -287,8 +280,8 @@ export default function DataKomputer({
                 const finalPenyedia = rawPenyedia || fallbackMatchedInv?.vendor_nama || "-";
 
                 const payload = {
-                  idOutlet: row.idOutlet || row["Outlet Id"] || row["ID Outlet"] || "",
-                  outlet: row.outlet || row["Nama Outlet"] || row["Outlet / Unit Kerja"] || "",
+                  idOutlet: row.idOutlet || row.kodeOutlet || row.kode_outlet || row["Kode Outlet"] || row["Outlet Id"] || row["ID Outlet"] || "",
+                  outlet: row.outlet || row.nama_outlet || row["Nama Outlet"] || row["Outlet / Unit Kerja"] || "",
                   username: row.username || row["Username"] || "pegadaian",
                   hostname,
                   produk,
@@ -305,8 +298,8 @@ export default function DataKomputer({
                   storage: row.storage || row["Physical Disk"] || row["Storage / Harddisk"] || "",
                   os: row.os || row["OS Name"] || row["Operating System"] || "",
                   osVersion: row.osVersion || row["OS Version"] || "",
-                  lastUpdate: row.lastUpdate || row["Last Update"] || new Date().toISOString().slice(0, 10),
-                  timeUpdate: row.timeUpdate || row["Time Update"] || new Date().toTimeString().slice(0, 8),
+                  lastUpdate: row.lastUpdate || row.last_update || row["Last Update"] || "",
+                  timeUpdate: row.timeUpdate || row.time_update || row["Time Update"] || "",
                   kondisi: row.kondisi || row["Kondisi Hardware"] || "BAIK",
                   status,
                   keterangan: row.keterangan || row["Keterangan"] || "",

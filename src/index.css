@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@source "../resources/js/Components/DataMaster/PusatDataBarang.jsx";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -416,4 +417,21 @@ html.light textarea:focus {
 
 .dark .border-blue-200 {
   border-color: #273f2f !important;
+}
+
+.dark .login-brand-panel {
+  background-color: #ffffff !important;
+  color: #1f2937 !important;
+}
+
+.dark .login-brand-panel .text-gray-800 {
+  color: #1f2937 !important;
+}
+
+.dark .login-brand-panel .text-gray-600 {
+  color: #4b5563 !important;
+}
+
+.dark .login-brand-panel .text-gray-500 {
+  color: #6b7280 !important;
 }

@@ -148,28 +148,28 @@ export default function KomputerModal({ isOpen, editingId, formData = {}, setFor
                     options={outletsList}
                     disabled={isSaving}
                     placeholder="Pilih atau ketik nama outlet..."
-                    getOptionLabel={(o) => o.nama || ""}
-                    getOptionSubLabel={(o) => o.idOutlet || o.kode || o.id || ""}
+                    getOptionLabel={(o) => o.nama || o["Nama Outlet"] || ""}
+                    getOptionSubLabel={(o) => o.idOutlet || o.kodeOutlet || o.kode_outlet || o.code || o.kode || o.id || ""}
                     onChange={(val) => {
                       const found = outletsList.find((o) => o.nama?.toLowerCase() === val.toLowerCase());
                       setFormData((p) => ({
                         ...p,
                         outlet: val,
-                        idOutlet: found ? found.idOutlet || found.kode || found.id || p.idOutlet || "" : p.idOutlet || "",
+                        idOutlet: found ? found.idOutlet || found.kodeOutlet || found.kode_outlet || found.code || found.kode || found.id || p.idOutlet || "" : p.idOutlet || "",
                       }));
                     }}
                     onSelect={(o) => {
                       setFormData((p) => ({
                         ...p,
                         outlet: o.nama,
-                        idOutlet: o.idOutlet || o.kode || o.id || "",
+                        idOutlet: o.idOutlet || o.kodeOutlet || o.kode_outlet || o.code || o.kode || o.id || "",
                       }));
                     }}
                   />
 
                   {/* ID Outlet */}
                   <div>
-                    <label className={labelCls}>Outlet Id (Kode)</label>
+                    <label className={labelCls}>Kode Outlet</label>
                     <input type="text" readOnly value={formData.idOutlet || ""} className={`${inputCls} bg-slate-950 text-slate-400 cursor-not-allowed`} placeholder="Otomatis" />
                   </div>
 

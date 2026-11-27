@@ -245,6 +245,8 @@ export default function MasterBarang({
       vendor_nama: vendorNamaVal,
       no_spk: (form.get("no_spk") || "").trim() || null,
       no_pks: (form.get("no_pks") || "").trim() || null,
+      spkId: (form.get("spk_id") || editingInv?.spkId || "").trim() || null,
+      spkItemId: (form.get("spk_item_id") || editingInv?.spkItemId || "").trim() || null,
       tanggal_mulai: form.get("tanggal_mulai") || null,
       tanggal_selesai: form.get("tanggal_selesai") || null,
       status: form.get("status") || "Inventaris",

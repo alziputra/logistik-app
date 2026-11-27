@@ -107,7 +107,10 @@ export default function MasterSpkPks({
       result = result.filter((item) => {
         const spk = (item.no_spk || "").toLowerCase();
         const pks = (item.no_pks || "").toLowerCase();
-        const barang = (item.nama_barang || item.nama || "").toLowerCase();
+        const barang = [
+          item.nama_barang || item.nama || "",
+          ...(Array.isArray(item.items) ? item.items.map((line) => line.nama_barang || line.nama || "") : []),
+        ].join(" ").toLowerCase();
         const spek = (item.spesifikasi || "").toLowerCase();
         const vendor = (item.vendor_nama || item.vendor?.nama || "").toLowerCase();
         const ket = (item.keterangan || "").toLowerCase();
@@ -177,6 +180,25 @@ export default function MasterSpkPks({
 
     const rawVendor = (form.get("vendor_nama") || "").trim();
     const vendorVal = rawVendor === "" ? "-" : rawVendor;
+    let contractItems;
+    try {
+      contractItems = JSON.parse(form.get("items") || "[]");
+    } catch {
+      setIsSaving(false);
+      showError("Rincian SPK tidak valid", "Periksa kembali daftar barang pada SPK.");
+      return;
+    }
+
+    if (!Array.isArray(contractItems) || contractItems.length === 0) {
+      setIsSaving(false);
+      showError("Rincian SPK belum diisi", "Tambahkan minimal satu barang pada SPK.");
+      return;
+    }
+    const totalJumlah = contractItems.reduce((sum, item) => sum + Number(item.jumlah || 0), 0);
+    const totalSewaPerbulan = contractItems.reduce(
+      (sum, item) => sum + Number(item.jumlah || 0) * Number(item.harga_satuan || 0),
+      0,
+    );
 
     const payload = {
       no_spk: (form.get("no_spk") || "").trim(),
@@ -184,12 +206,13 @@ export default function MasterSpkPks({
       nama_barang: (form.get("nama_barang") || "").trim(),
       kategori: form.get("kategori") || "IT Hardware & Komputer",
       spesifikasi: (form.get("spesifikasi") || "").trim(),
-      jumlah: Number(form.get("jumlah") || 1),
+      items: contractItems,
+      jumlah: totalJumlah,
       satuan: form.get("satuan") || "Unit",
       harga_satuan: Number(form.get("harga_satuan") || 0),
-      sewa_perbulan: Number(form.get("sewa_perbulan") || 0),
+      sewa_perbulan: totalSewaPerbulan,
       masa_sewa_bulan: Number(form.get("masa_sewa_bulan") || 0),
-      total_sewa: Number(form.get("total_sewa") || 0),
+      total_sewa: totalSewaPerbulan * Number(form.get("masa_sewa_bulan") || 0),
       terbilang: form.get("terbilang") || "",
       tanggal_mulai: form.get("tanggal_mulai") || null,
       tanggal_selesai: form.get("tanggal_selesai") || null,
@@ -552,6 +575,9 @@ export default function MasterSpkPks({
                     const jumlah = item.jumlah || item.kuantitas || 1;
                     const hargaSatuan = item.harga_satuan || 0;
                     const sewaPerbulan = item.sewa_perbulan || jumlah * hargaSatuan;
+                    const itemSummary = Array.isArray(item.items) && item.items.length > 1
+                      ? item.items.map((line) => `${line.nama_barang || line.nama} (${line.jumlah || line.kuantitas || 1} ${line.satuan || "Unit"})`).join(" • ")
+                      : item.nama_barang || item.nama || "-";
 
                     return (
                       <tr
@@ -579,7 +605,7 @@ export default function MasterSpkPks({
                         <td className="px-5 py-3.5 font-bold text-slate-900 dark:text-slate-100">
                           <div className="flex flex-col gap-1">
                             <span className="font-semibold text-slate-900 dark:text-slate-100">
-                              {item.nama_barang || item.nama || "-"}
+                              {itemSummary}
                             </span>
                             {item.kategori && (
                               <span

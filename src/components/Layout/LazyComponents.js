@@ -15,6 +15,7 @@ import BangunanSarana from "../Bangunan/SaranaPengamanan/index.jsx";
 import BangunanSPK from "../Bangunan/SPK/index.jsx";
 import NotificationPageView from "../Notification/NotificationPageView.jsx";
 import SoppGenerator from "../Form/SoppGenerator.jsx";
+import PusatDataBarang from "../../../resources/js/Components/DataMaster/PusatDataBarang.jsx";
 
 export {
   DashboardView,
@@ -34,4 +35,5 @@ export {
   BangunanSPK,
   NotificationPageView,
   SoppGenerator,
+  PusatDataBarang,
 };

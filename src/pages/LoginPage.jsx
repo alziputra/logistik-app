@@ -1,9 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Lock, Mail, LogIn, AlertCircle, Sun, Moon, ShieldAlert, User, UserPlus, CheckCircle2, Eye, EyeOff } from "lucide-react";
+import { AlertCircle, ShieldAlert, CheckCircle2, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
-import { useTheme } from "../context/ThemeContext";
-import ServerStatusPill from "../components/Notification/ServerStatusPill";
 
 const sanitizeFrontendError = (msg) => {
   if (!msg || typeof msg !== "string") return "Gagal terhubung ke server database.";
@@ -33,7 +31,6 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
 
   const { login, register, isAuthenticated } = useAuth();
-  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const isSessionTimeout = searchParams.get("reason") === "session_timeout";
@@ -103,161 +100,123 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-center items-center py-10 px-4 sm:px-6 lg:px-8 font-sans relative overflow-hidden bg-[#18392b] text-slate-900 dark:text-slate-100 transition-colors duration-300">
-      {/* Background Decorators */}
-      <div className="absolute -top-40 -left-40 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
-      <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div className="min-h-screen w-full flex items-center justify-center p-4 sm:p-6 lg:p-8 bg-[#18392b] relative overflow-hidden font-sans">
+      <div className="absolute top-10 left-12 w-36 h-36 rounded-full bg-emerald-500/10 blur-xl pointer-events-none" />
+      <div className="absolute top-1/4 left-1/3 w-64 h-64 rounded-full bg-emerald-400/10 blur-2xl pointer-events-none" />
+      <div className="absolute bottom-10 right-16 w-80 h-80 rounded-full bg-emerald-300/10 blur-3xl pointer-events-none" />
 
-      {/* Top Right Controls (Server Status Pill + Theme Toggle) */}
-      <div className="absolute top-6 right-6 z-20 flex items-center gap-3">
-        <ServerStatusPill />
+      <main className="relative z-10 w-full max-w-6xl">
+        <section className="w-full min-h-[min(92vh,760px)] rounded-[32px] sm:rounded-[36px] overflow-hidden flex flex-col lg:flex-row border border-emerald-800/40 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.6)]">
+          <div className="login-brand-panel w-full lg:w-1/2 bg-white p-6 sm:p-10 lg:p-12 flex flex-col justify-between">
+            <header className="flex items-center gap-3">
+              <img src="/logo-pegadaian.png" alt="Pegadaian" className="h-10 sm:h-11 max-w-[110px] object-contain" />
+              <div className="h-9 border-l-2 border-gray-200" />
+              <div>
+                <h2 className="text-xs sm:text-sm font-bold text-gray-800 tracking-wider uppercase leading-tight">Departemen Logistik &amp; Umum</h2>
+                <p className="text-[10px] sm:text-[11px] text-gray-500 font-medium mt-0.5">Smart Logistics Information System</p>
+              </div>
+            </header>
 
-        {/* Theme Toggle Button */}
-        <button
-          onClick={toggleTheme}
-          title={theme === "dark" ? "Ganti ke Mode Terang" : "Ganti ke Mode Gelap"}
-          className={`px-3.5 py-1.5 rounded-full border shadow-sm transition-all cursor-pointer flex items-center gap-2 text-xs font-semibold ${
-            theme === "dark" ? "bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-800" : "bg-white hover:bg-slate-50 text-slate-700 border-slate-200"
-          }`}
-        >
-          {theme === "dark" ? (
-            <>
-              <Sun className="w-4 h-4 text-amber-400" />
-              <span>Terang</span>
-            </>
-          ) : (
-            <>
-              <Moon className="w-4 h-4 text-[#0d5c3a]" />
-              <span>Gelap</span>
-            </>
-          )}
-        </button>
-      </div>
+            <div className="my-8 lg:my-auto flex items-center justify-center relative">
+              <div className="absolute -top-4 -left-2 w-8 h-8 rounded-full bg-[#d8ebe2]/60 blur-[1px]" />
+              <div className="absolute top-10 right-4 w-6 h-6 rounded-full bg-[#d8ebe2]/80" />
+              <div className="absolute -bottom-3 left-10 w-5 h-5 rounded-full bg-[#cde4d9]/70" />
+              <div className="absolute bottom-8 -right-2 w-4 h-4 rounded-full bg-[#d8ebe2]" />
+              <div className="w-64 h-64 sm:w-72 sm:h-72 lg:w-80 lg:h-80 rounded-[48px] bg-gradient-to-tr from-[#d5ede1] via-[#e5f5ed] to-[#edf8f2] flex flex-col items-center justify-center p-6 shadow-inner relative border border-[#cbe5d7]">
+                <div className="absolute top-6 left-8 w-3 h-3 rounded-full bg-white/80" />
+                <div className="absolute top-12 right-10 w-2 h-2 rounded-full bg-white/70" />
+                <div className="absolute bottom-12 left-10 w-2.5 h-2.5 rounded-full bg-white/80" />
+                <div className="absolute bottom-8 right-14 w-3.5 h-3.5 rounded-full bg-white/90" />
+                <div className="relative z-10 flex flex-col items-center">
+                  <img src="/logo-smartlog.png" alt="SMARTLOG" className="w-36 h-36 sm:w-44 sm:h-44 lg:w-48 lg:h-48 object-contain drop-shadow-xl" />
+                  <h3 className="mt-2 text-xl sm:text-2xl font-black tracking-tight text-[#0d5c3a]">
+                    SMART<span className="text-[#3bbf6e]">LOG</span>
+                  </h3>
+                  <p className="text-[11px] sm:text-xs font-semibold text-gray-600 tracking-wide">Smart Logistics Information System</p>
+                </div>
+              </div>
+            </div>
 
-      {/* Konten Utama */}
-      <div className="relative z-10 w-full sm:max-w-md">
-        <div className="text-center mb-6">
-          <div className="inline-flex bg-white p-2 rounded-2xl mb-3 shadow-xl shadow-emerald-950/20 ring-1 ring-emerald-400/30">
-            <img src="/logo-smartlog.png" alt="SMARTLOG" className="w-14 h-14 object-contain" />
+            <p className="hidden lg:block text-[11px] text-gray-500 font-medium">© {new Date().getFullYear()} SMARTLOG • Departemen Logistik &amp; Umum</p>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">SMARTLOG</h2>
-          <p className="mt-1 text-xs sm:text-sm text-emerald-100 font-medium">Smart Logistics Information System</p>
-        </div>
 
-        {/* Kartu Form */}
-        <div className="bg-white dark:bg-slate-900/90 backdrop-blur-md py-7 px-6 shadow-xl dark:shadow-2xl dark:shadow-slate-950/80 border border-slate-200 dark:border-slate-800 rounded-3xl sm:px-8 transition-colors">
-          {/* Tabs Switcher: Masuk vs Daftar Akun */}
-          <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-2xl mb-6 border border-slate-200 dark:border-slate-700/60">
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab("login");
-                setErrorMsg("");
-                setSuccessMsg("");
-              }}
-              className={`py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                activeTab === "login"
-                  ? "bg-white dark:bg-slate-900 text-[#00753A] dark:text-emerald-400 shadow-sm border border-slate-200 dark:border-slate-700"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
-              }`}
-            >
-              <LogIn className="w-3.5 h-3.5" />
-              <span>Masuk</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab("register");
-                setErrorMsg("");
-                setSuccessMsg("");
-              }}
-              className={`py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                activeTab === "register"
-                  ? "bg-white dark:bg-slate-900 text-[#00753A] dark:text-emerald-400 shadow-sm border border-slate-200 dark:border-slate-700"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
-              }`}
-            >
-              <UserPlus className="w-3.5 h-3.5" />
-              <span>Daftar Akun</span>
-            </button>
-          </div>
+          <div className="w-full lg:w-1/2 bg-[#1c4432] px-6 py-10 sm:p-10 lg:p-14 flex flex-col justify-center">
+            <div className="w-full max-w-md mx-auto">
+              <h1 className="text-3xl sm:text-4xl font-bold text-white tracking-tight mb-6">
+                {activeTab === "login" ? "Login" : "Register"}
+              </h1>
 
           {isSessionTimeout && !errorMsg && !successMsg && (
-            <div className="mb-5 flex items-start gap-3 text-xs text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/80 border border-amber-300 dark:border-amber-800/60 p-3.5 rounded-2xl shadow-xs animate-in fade-in duration-300">
-              <ShieldAlert className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+            <div className="mb-4 flex items-start gap-2.5 text-xs font-medium text-amber-200 bg-amber-950/40 border border-amber-500/40 p-3 rounded-2xl animate-in fade-in duration-300">
+              <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
               <div>
                 <p className="font-bold">Sesi Berakhir</p>
-                <p className="mt-0.5 leading-relaxed text-slate-600 dark:text-slate-300">Demi keamanan, Anda telah dikeluarkan otomatis karena tidak ada aktivitas. Silakan masuk kembali.</p>
+                <p className="mt-0.5 leading-relaxed">Demi keamanan, Anda telah dikeluarkan otomatis karena tidak ada aktivitas. Silakan masuk kembali.</p>
               </div>
             </div>
           )}
 
           {errorMsg && (
-            <div className="mb-5 flex items-start gap-2.5 text-xs text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/80 border border-rose-200 dark:border-rose-800/50 p-3.5 rounded-2xl animate-in fade-in duration-200">
-              <AlertCircle className="w-4 h-4 text-rose-500 dark:text-rose-400 shrink-0 mt-0.5" />
+            <div className="mb-4 flex items-start gap-2.5 text-xs text-red-200 bg-red-950/40 border border-red-500/40 p-3 rounded-2xl animate-in fade-in duration-200">
+              <AlertCircle className="w-4 h-4 text-red-300 shrink-0 mt-0.5" />
               <span>{errorMsg}</span>
             </div>
           )}
 
           {successMsg && (
-            <div className="mb-5 flex items-start gap-2.5 text-xs text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-300 dark:border-emerald-800/60 p-3.5 rounded-2xl animate-in fade-in duration-200">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+            <div className="mb-4 flex items-start gap-2.5 text-xs text-emerald-200 bg-emerald-950/40 border border-emerald-500/40 p-3 rounded-2xl animate-in fade-in duration-200">
+              <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0 mt-0.5" />
               <span>{successMsg}</span>
             </div>
           )}
 
-          {/* TAB 1: FORM LOGIN */}
+          {/* FORM LOGIN */}
           {activeTab === "login" && (
             <form className="space-y-4" onSubmit={handleLoginSubmit}>
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">Email</label>
-                <div className="relative rounded-2xl shadow-sm">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                    <Mail className="h-4 w-4 text-slate-400" />
-                  </div>
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="block w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-700/80 rounded-xl text-xs font-semibold text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00753A]/20 focus:border-[#00753A] transition-colors"
-                    placeholder="nama@gmail.com"
-                  />
-                </div>
+                <label className="block text-xs sm:text-sm font-medium text-emerald-100/90 mb-1.5 pl-1">Username / Email</label>
+                <input
+                  type="email"
+                  required
+                  autoComplete="username"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full px-5 py-3 sm:py-3.5 bg-[#122e20]/80 border border-emerald-800/60 rounded-full text-white placeholder-emerald-300/30 text-sm focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/25 transition-all shadow-inner"
+                  placeholder="Enter your email"
+                />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">Password</label>
-                <div className="relative rounded-2xl shadow-sm">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                    <Lock className={`h-4 w-4 ${errorMsg && errorMsg.includes("Password") ? "text-rose-500" : "text-slate-400"}`} />
-                  </div>
+                <label className="block text-xs sm:text-sm font-medium text-emerald-100/90 mb-1.5 pl-1">Password</label>
+                <div className="relative">
                   <input
                     type={showLoginPassword ? "text" : "password"}
                     required
+                    autoComplete="current-password"
                     value={password}
                     onChange={(e) => {
                       setPassword(e.target.value);
                       if (errorMsg) setErrorMsg("");
                     }}
-                    className={`block w-full pl-10 pr-10 py-2.5 bg-slate-50 dark:bg-slate-800/60 rounded-xl text-xs font-semibold text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none transition-colors ${
+                    className={`w-full px-5 pr-12 py-3 sm:py-3.5 bg-[#122e20]/80 border rounded-full text-white placeholder-emerald-300/30 text-sm focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/25 transition-all shadow-inner ${
                       errorMsg && errorMsg.includes("Password")
-                        ? "border-2 border-rose-500 ring-2 ring-rose-500/20"
-                        : "border border-slate-300 dark:border-slate-700/80 focus:ring-2 focus:ring-[#00753A]/20 focus:border-[#00753A]"
+                        ? "border-red-400 ring-2 ring-red-500/20"
+                        : "border-emerald-800/60"
                     }`}
-                    placeholder="••••••••"
+                    placeholder="Enter your password"
                   />
                   <button
                     type="button"
                     onClick={() => setShowLoginPassword(!showLoginPassword)}
-                    className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                    className="absolute inset-y-0 right-0 pr-4 flex items-center text-emerald-300/60 hover:text-emerald-200 focus:outline-none transition-colors cursor-pointer"
                     title={showLoginPassword ? "Sembunyikan password" : "Lihat password"}
+                    aria-label={showLoginPassword ? "Sembunyikan password" : "Tampilkan password"}
                   >
                     {showLoginPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
                 {errorMsg && errorMsg.includes("Password") && (
-                  <p className="mt-1.5 text-[11px] text-rose-600 dark:text-rose-400 font-medium">
+                  <p className="mt-1.5 pl-3 text-[11px] text-red-200 font-medium">
                     Periksa kembali huruf besar/kecil (Caps Lock) atau spasi. Pastikan sesuai dengan password sementara dari Admin.
                   </p>
                 )}
@@ -266,97 +225,94 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full mt-2 flex justify-center items-center gap-2 py-3 px-4 border border-transparent rounded-xl shadow-md shadow-[#00753A]/20 text-xs font-bold text-white bg-[#00753A] hover:bg-[#006030] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#00753A] disabled:opacity-50 transition-all cursor-pointer"
+                className="w-full mt-2 py-3 sm:py-3.5 px-6 rounded-full bg-[#569784] hover:bg-[#488775] active:scale-[0.98] text-white font-semibold text-sm sm:text-base shadow-lg shadow-black/20 focus:outline-none focus:ring-2 focus:ring-emerald-300/40 disabled:opacity-70 transition-all cursor-pointer flex items-center justify-center"
               >
                 {loading ? (
-                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                 ) : (
-                  <>
-                    <LogIn className="w-4 h-4" />
-                    <span>Masuk ke Sistem</span>
-                  </>
+                  "Login"
                 )}
               </button>
+
+              <div className="text-center pt-3">
+                <p className="text-xs sm:text-sm text-emerald-200/80">
+                  Don&apos;t have an account?{" "}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab("register");
+                      setErrorMsg("");
+                      setSuccessMsg("");
+                    }}
+                    className="text-emerald-300 font-semibold underline hover:text-white transition-colors"
+                  >
+                    Register Now
+                  </button>
+                </p>
+              </div>
             </form>
           )}
 
-          {/* TAB 2: FORM REGISTER (DAFTAR AKUN BARU) */}
+          {/* FORM REGISTER */}
           {activeTab === "register" && (
             <form className="space-y-3.5" onSubmit={handleRegisterSubmit}>
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">Nama Lengkap *</label>
-                <div className="relative rounded-2xl shadow-sm">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                    <User className="h-4 w-4 text-slate-400" />
-                  </div>
-                  <input
-                    type="text"
-                    required
-                    value={regName}
-                    onChange={(e) => setRegName(e.target.value)}
-                    className="block w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-700/80 rounded-xl text-xs font-semibold text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00753A]/20 focus:border-[#00753A] transition-colors"
-                    placeholder="Contoh: Budi Santoso"
-                  />
-                </div>
+                <label className="block text-xs sm:text-sm font-medium text-emerald-100/90 mb-1.5 pl-1">Nama Lengkap *</label>
+                <input
+                  type="text"
+                  required
+                  autoComplete="name"
+                  value={regName}
+                  onChange={(e) => setRegName(e.target.value)}
+                  className="w-full px-5 py-3 bg-[#122e20]/80 border border-emerald-800/60 rounded-full text-white placeholder-emerald-300/30 text-sm focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/25 transition-all shadow-inner"
+                  placeholder="Nama lengkap"
+                />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">Alamat Email *</label>
-                <div className="relative rounded-2xl shadow-sm">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                    <Mail className="h-4 w-4 text-slate-400" />
-                  </div>
-                  <input
-                    type="email"
-                    required
-                    value={regEmail}
-                    onChange={(e) => setRegEmail(e.target.value)}
-                    className="block w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-700/80 rounded-xl text-xs font-semibold text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00753A]/20 focus:border-[#00753A] transition-colors"
-                    placeholder="budi@gmail.com"
-                  />
-                </div>
+                <label className="block text-xs sm:text-sm font-medium text-emerald-100/90 mb-1.5 pl-1">Alamat Email *</label>
+                <input
+                  type="email"
+                  required
+                  autoComplete="email"
+                  value={regEmail}
+                  onChange={(e) => setRegEmail(e.target.value)}
+                  className="w-full px-5 py-3 bg-[#122e20]/80 border border-emerald-800/60 rounded-full text-white placeholder-emerald-300/30 text-sm focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/25 transition-all shadow-inner"
+                  placeholder="nama@contoh.com"
+                />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">Password *</label>
-                  <div className="relative rounded-2xl shadow-sm">
-                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                      <Lock className="h-4 w-4 text-slate-400" />
-                    </div>
-                    <input
-                      type="password"
-                      required
-                      value={regPassword}
-                      onChange={(e) => setRegPassword(e.target.value)}
-                      className="block w-full pl-10 pr-3 py-2.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-700/80 rounded-xl text-xs font-semibold text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00753A]/20 focus:border-[#00753A] transition-colors"
-                      placeholder="Min. 6 digit"
-                    />
-                  </div>
+                  <label className="block text-xs sm:text-sm font-medium text-emerald-100/90 mb-1.5 pl-1">Password *</label>
+                  <input
+                    type="password"
+                    required
+                    autoComplete="new-password"
+                    value={regPassword}
+                    onChange={(e) => setRegPassword(e.target.value)}
+                    className="w-full px-5 py-3 bg-[#122e20]/80 border border-emerald-800/60 rounded-full text-white placeholder-emerald-300/30 text-sm focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/25 transition-all shadow-inner"
+                    placeholder="Min. 6 karakter"
+                  />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">Ulangi Password *</label>
-                  <div className="relative rounded-2xl shadow-sm">
-                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                      <Lock className="h-4 w-4 text-slate-400" />
-                    </div>
-                    <input
-                      type="password"
-                      required
-                      value={regConfirmPassword}
-                      onChange={(e) => setRegConfirmPassword(e.target.value)}
-                      className="block w-full pl-10 pr-3 py-2.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-700/80 rounded-xl text-xs font-semibold text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00753A]/20 focus:border-[#00753A] transition-colors"
-                      placeholder="Ulangi sandi"
-                    />
-                  </div>
+                  <label className="block text-xs sm:text-sm font-medium text-emerald-100/90 mb-1.5 pl-1">Ulangi Password *</label>
+                  <input
+                    type="password"
+                    required
+                    autoComplete="new-password"
+                    value={regConfirmPassword}
+                    onChange={(e) => setRegConfirmPassword(e.target.value)}
+                    className="w-full px-5 py-3 bg-[#122e20]/80 border border-emerald-800/60 rounded-full text-white placeholder-emerald-300/30 text-sm focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/25 transition-all shadow-inner"
+                    placeholder="Ulangi password"
+                  />
                 </div>
               </div>
 
-              {/* Info Hak Akses User Baru */}
-              <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50 rounded-xl text-[11px] text-slate-700 dark:text-emerald-300 leading-relaxed">
-                <span className="font-bold text-[#00753A] dark:text-emerald-400">Hak Akses: USER</span>
-                <p className="text-slate-600 dark:text-slate-300 mt-0.5">
+              <div className="p-3 bg-[#122e20]/80 border border-emerald-800/60 rounded-xl text-[11px] text-emerald-100 leading-relaxed">
+                <span className="font-bold text-emerald-300">Hak Akses: USER</span>
+                <p className="text-emerald-100/80 mt-0.5">
                   Akun yang baru terdaftar memiliki izin kelola operasional pada menu <strong>Manajemen Aset IT & Sewa</strong>.
                 </p>
               </div>
@@ -364,21 +320,38 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full mt-1 flex justify-center items-center gap-2 py-3 px-4 border border-transparent rounded-xl shadow-md shadow-[#00753A]/20 text-xs font-bold text-white bg-[#00753A] hover:bg-[#006030] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#00753A] disabled:opacity-50 transition-all cursor-pointer"
+                className="w-full mt-1 py-3 px-6 rounded-full bg-[#569784] hover:bg-[#488775] active:scale-[0.98] text-white font-semibold text-sm shadow-lg shadow-black/20 focus:outline-none focus:ring-2 focus:ring-emerald-300/40 disabled:opacity-70 transition-all cursor-pointer flex items-center justify-center"
               >
                 {loading ? (
-                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                 ) : (
-                  <>
-                    <UserPlus className="w-4 h-4" />
-                    <span>Daftar Sekarang</span>
-                  </>
+                  "Register"
                 )}
               </button>
+
+              <div className="text-center pt-2">
+                <p className="text-xs sm:text-sm text-emerald-200/80">
+                  Already have an account?{" "}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab("login");
+                      setErrorMsg("");
+                      setSuccessMsg("");
+                    }}
+                    className="text-emerald-300 font-semibold underline hover:text-white transition-colors"
+                  >
+                    Login
+                  </button>
+                </p>
+              </div>
             </form>
           )}
-        </div>
-      </div>
+
+            </div>
+          </div>
+        </section>
+      </main>
     </div>
   );
 }

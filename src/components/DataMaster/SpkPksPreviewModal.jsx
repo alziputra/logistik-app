@@ -24,14 +24,38 @@ function getTerbilangBulan(num) {
 export default function SpkPksPreviewModal({ isOpen, item, onClose }) {
   if (!isOpen || !item) return null;
 
-  const jumlah = Number(item.jumlah || item.kuantitas || 1);
+  const detailItems = Array.isArray(item.items) && item.items.length > 0
+    ? item.items
+    : [{
+        nama_barang: item.nama_barang || item.nama,
+        spesifikasi: item.spesifikasi,
+        jumlah: item.jumlah || item.kuantitas || 1,
+        satuan: item.satuan || "Unit",
+        harga_satuan: item.harga_satuan || 0,
+      }];
+  const jumlah = detailItems.reduce((sum, line) => sum + Number(line.jumlah || line.kuantitas || 0), 0);
   const hargaSatuan = Number(item.harga_satuan || 0);
-  const sewaPerbulan = item.sewa_perbulan ? Number(item.sewa_perbulan) : jumlah * hargaSatuan;
+  const sewaPerbulan = item.sewa_perbulan
+    ? Number(item.sewa_perbulan)
+    : detailItems.reduce((sum, line) => sum + Number(line.jumlah || line.kuantitas || 0) * Number(line.harga_satuan || 0), 0) || jumlah * hargaSatuan;
   const masaSewa = Number(item.masa_sewa_bulan !== undefined ? item.masa_sewa_bulan : 24);
   const totalSewa = item.total_sewa ? Number(item.total_sewa) : sewaPerbulan * (masaSewa || 1);
   const terbilangText = item.terbilang || (totalSewa > 0 ? angkaTerbilang(totalSewa) : "");
   const terbilangMasaSewa = getTerbilangBulan(masaSewa);
   const tanggalDokumen = formatTanggalIndo(item.tanggal_mulai || item.created_at);
+  const detailRowsHtml = detailItems.map((line, index) => {
+    const lineQty = Number(line.jumlah || line.kuantitas || 0);
+    const linePrice = Number(line.harga_satuan || 0);
+    return `
+      <tr class="align-top">
+        <td style="text-align: center; font-weight: bold;">${index + 1}.</td>
+        <td style="font-weight: bold;">${line.nama_barang || line.nama || "-"}</td>
+        <td class="spec-cell">${(line.spesifikasi || "-").replace(/\n/g, "<br />")}</td>
+        <td style="text-align: center; font-weight: bold;">${lineQty} ${line.satuan || "unit"}</td>
+        <td style="text-align: right; font-family: monospace;">${linePrice.toLocaleString("id-ID")},-</td>
+        <td style="text-align: right; font-family: monospace; font-weight: bold;">${(lineQty * linePrice).toLocaleString("id-ID")},-</td>
+      </tr>`;
+  }).join("");
 
   const handlePrint = () => {
     const printContent = `
@@ -253,14 +277,7 @@ export default function SpkPksPreviewModal({ isOpen, item, onClose }) {
                   </tr>
                 </thead>
                 <tbody>
-                  <tr class="align-top">
-                    <td style="text-align: center; font-weight: bold;">1.</td>
-                    <td style="font-weight: bold;">${item.nama_barang || item.nama || "-"}</td>
-                    <td class="spec-cell">${(item.spesifikasi || "-").replace(/\n/g, "<br />")}</td>
-                    <td style="text-align: center; font-weight: bold;">${jumlah} ${item.satuan || "unit"}</td>
-                    <td style="text-align: right; font-family: monospace;">${hargaSatuan.toLocaleString("id-ID")},-</td>
-                    <td style="text-align: right; font-family: monospace; font-weight: bold;">${sewaPerbulan.toLocaleString("id-ID")},-</td>
-                  </tr>
+                  ${detailRowsHtml}
                   <tr class="bg-light">
                     <td colspan="5" style="text-align: right; font-weight: bold;">Sewa Perbulan</td>
                     <td style="text-align: right; font-family: monospace; font-weight: bold;">${sewaPerbulan.toLocaleString("id-ID")},-</td>
@@ -444,24 +461,20 @@ export default function SpkPksPreviewModal({ isOpen, item, onClose }) {
                     </tr>
                   </thead>
                   <tbody>
-                    <tr className="border-b border-black align-top">
-                      <td className="border-r border-black p-2 text-center font-bold">1.</td>
-                      <td className="border-r border-black p-2 font-bold text-black">
-                        {item.nama_barang || item.nama}
-                      </td>
-                      <td className="border-r border-black p-2 text-[10.5px] leading-snug italic text-black whitespace-pre-line font-serif">
-                        {item.spesifikasi || "-"}
-                      </td>
-                      <td className="border-r border-black p-2 text-center font-bold">
-                        {jumlah} {item.satuan || "unit"}
-                      </td>
-                      <td className="border-r border-black p-2 text-right font-mono">
-                        {hargaSatuan.toLocaleString("id-ID")},-
-                      </td>
-                      <td className="p-2 text-right font-mono font-bold text-black">
-                        {sewaPerbulan.toLocaleString("id-ID")},-
-                      </td>
-                    </tr>
+                    {detailItems.map((line, index) => {
+                      const lineQty = Number(line.jumlah || line.kuantitas || 0);
+                      const linePrice = Number(line.harga_satuan || 0);
+                      return (
+                        <tr key={line.id || index} className="border-b border-black align-top">
+                          <td className="border-r border-black p-2 text-center font-bold">{index + 1}.</td>
+                          <td className="border-r border-black p-2 font-bold text-black">{line.nama_barang || line.nama || "-"}</td>
+                          <td className="border-r border-black p-2 text-[10.5px] leading-snug italic text-black whitespace-pre-line font-serif">{line.spesifikasi || "-"}</td>
+                          <td className="border-r border-black p-2 text-center font-bold">{lineQty} {line.satuan || "unit"}</td>
+                          <td className="border-r border-black p-2 text-right font-mono">{linePrice.toLocaleString("id-ID")},-</td>
+                          <td className="p-2 text-right font-mono font-bold text-black">{(lineQty * linePrice).toLocaleString("id-ID")},-</td>
+                        </tr>
+                      );
+                    })}
 
                     {/* Summary 1: Sewa Perbulan */}
                     <tr className="border-b border-black bg-[#f1f5f9] font-bold text-[11px]">

@@ -135,6 +135,33 @@ export default function BarangFormModal({
   }, [isVendorFilled, tglMulai, tglSelesai]);
 
   // Handle Import from SPK / PKS
+  const spkLineOptions = useMemo(() => allSpkData.flatMap((spk) => {
+    const lines = Array.isArray(spk.items) && spk.items.length > 0
+      ? spk.items
+      : [{
+          nama_barang: spk.nama_barang || spk.nama || "",
+          kategori: spk.kategori,
+          spesifikasi: spk.spesifikasi,
+          jumlah: spk.jumlah || spk.kuantitas || 1,
+          satuan: spk.satuan,
+          harga_satuan: spk.harga_satuan,
+        }];
+    return lines.map((line, index) => ({
+      ...spk,
+      ...line,
+      id: `${spk.id || spk.no_spk}-${line.id || index}`,
+      spkId: spk.id || "",
+      spkItemId: line.id || `item-${index + 1}`,
+      no_spk: spk.no_spk || "",
+      no_pks: spk.no_pks || "",
+      vendor_nama: spk.vendor_nama || line.vendor_nama || "",
+      tanggal_mulai: spk.tanggal_mulai || "",
+      tanggal_selesai: spk.tanggal_selesai || "",
+      masa_sewa_bulan: spk.masa_sewa_bulan || 0,
+      status: spk.status || "Sewa Berjalan",
+    }));
+  }), [allSpkData]);
+
   const handleSelectSpk = (spk) => {
     if (!spk) return;
     setNamaBarang(spk.nama_barang || spk.nama || "");
@@ -161,7 +188,7 @@ export default function BarangFormModal({
   // Filter SPK in Picker
   const filteredSpkList = useMemo(() => {
     const q = (spkSearchQuery || "").toLowerCase();
-    return allSpkData.filter((s) => {
+    return spkLineOptions.filter((s) => {
       const noSpkMatch = (s.no_spk || "").toLowerCase().includes(q);
       const noPksMatch = (s.no_pks || "").toLowerCase().includes(q);
       const namaMatch = (s.nama_barang || s.nama || "").toLowerCase().includes(q);
@@ -169,7 +196,7 @@ export default function BarangFormModal({
       const katMatch = (s.kategori || "").toLowerCase().includes(q);
       return noSpkMatch || noPksMatch || namaMatch || vendorMatch || katMatch;
     });
-  }, [allSpkData, spkSearchQuery]);
+  }, [spkLineOptions, spkSearchQuery]);
 
   if (!isOpen) return null;
 
@@ -255,6 +282,8 @@ export default function BarangFormModal({
           )}
 
           <form id="formBarang" onSubmit={onSubmit} className="space-y-6">
+            <input type="hidden" name="spk_id" value={importedSpkInfo?.spkId || editingInv?.spkId || ""} />
+            <input type="hidden" name="spk_item_id" value={importedSpkInfo?.spkItemId || editingInv?.spkItemId || ""} />
             {/* Section 1: Informasi Utama */}
             <div className="space-y-3">
               <div className="flex items-center gap-2 text-xs font-bold text-[#00753A] dark:text-emerald-400 uppercase tracking-wider">
@@ -661,7 +690,7 @@ export default function BarangFormModal({
 
             {/* Modal Footer */}
             <div className="px-6 py-3 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center bg-slate-50 dark:bg-slate-900/90 shrink-0 text-xs text-slate-500">
-              <span>Menampilkan {filteredSpkList.length} dari {allSpkData.length} data kontrak</span>
+              <span>Menampilkan {filteredSpkList.length} dari {spkLineOptions.length} rincian barang</span>
               <button
                 type="button"
                 onClick={() => setIsSpkPickerOpen(false)}

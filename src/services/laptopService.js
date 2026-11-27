@@ -63,11 +63,14 @@ export const getLaptop = async () => {
   return rawItems.map((item) => ({
     ...item,
     nik: item.nik || "-",
-    nama: item.nama || item.namaPengguna || "Pengguna Pegadaian",
+    nama: item.nama || item.namaPengguna || item.nama_pengguna || "Pengguna Pegadaian",
     jabatan: item.jabatan || item.namaJabatan || "-",
     departemen: item.departemen || "Departemen Logistik & Umum",
+    outlet: item.outlet || item.nama_outlet || item.departemen || "",
+    produk: item.produk || item.namaUnit || item.model || "",
     hostname: item.hostname || item.deviceName || item.namaUnit || "-",
     sn: item.sn || item.serialNumber || item.no_sn || "-",
+    no_spk: item.no_spk || item.spk || item.spkNo || item["SPK"] || "",
     os: item.os || "Windows",
     vendor: item.vendor || item.penyedia || "PT GLOBAL SOLUSINDO KOMPUDATA",
     status: item.status || "Sewa Berjalan",
@@ -75,31 +78,47 @@ export const getLaptop = async () => {
 };
 
 export const addLaptop = async (formData) => {
+  const noSpk = formData.no_spk || formData.spk || formData.spkNo || "";
   const payload = {
     ...formData,
     nik: formData.nik || "",
-    nama: formData.nama || formData.namaPengguna || "",
+    nama: formData.nama || formData.namaPengguna || formData.nama_pengguna || "",
     jabatan: formData.jabatan || formData.namaJabatan || "",
     departemen: formData.departemen || "",
+    outlet: formData.outlet || formData.nama_outlet || formData.departemen || "",
+    produk: formData.produk || formData.namaUnit || formData.model || "",
     hostname: formData.hostname || formData.deviceName || "",
     sn: formData.sn || formData.serialNumber || "",
+    no_spk: noSpk,
     os: formData.os || "Windows",
     vendor: formData.vendor || formData.penyedia || "PT GLOBAL SOLUSINDO KOMPUDATA",
+    tanggalMulai: formData.tanggalMulai || formData.tanggal_mulai || "",
+    tanggalSelesai: formData.tanggalSelesai || formData.tanggal_selesai || "",
+    status: formData.status || "Sewa Berjalan",
+    kondisi: formData.kondisi || "BAIK",
   };
   return addDocumentData(PATHS[0], payload);
 };
 
 export const updateLaptop = async (id, formData) => {
+  const noSpk = formData.no_spk || formData.spk || formData.spkNo || "";
   const payload = {
     ...formData,
     nik: formData.nik || "",
-    nama: formData.nama || formData.namaPengguna || "",
+    nama: formData.nama || formData.namaPengguna || formData.nama_pengguna || "",
     jabatan: formData.jabatan || formData.namaJabatan || "",
     departemen: formData.departemen || "",
+    outlet: formData.outlet || formData.nama_outlet || formData.departemen || "",
+    produk: formData.produk || formData.namaUnit || formData.model || "",
     hostname: formData.hostname || formData.deviceName || "",
     sn: formData.sn || formData.serialNumber || "",
+    no_spk: noSpk,
     os: formData.os || "Windows",
     vendor: formData.vendor || formData.penyedia || "PT GLOBAL SOLUSINDO KOMPUDATA",
+    tanggalMulai: formData.tanggalMulai || formData.tanggal_mulai || "",
+    tanggalSelesai: formData.tanggalSelesai || formData.tanggal_selesai || "",
+    status: formData.status || "Sewa Berjalan",
+    kondisi: formData.kondisi || "BAIK",
   };
   return updateDocumentData(PATHS[0], id, payload);
 };

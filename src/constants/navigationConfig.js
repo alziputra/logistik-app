@@ -55,6 +55,12 @@ export const NAV_CATEGORIES = [
         desc: "Fasilitas Keamanan Korporasi",
         icon: Shield,
       },
+      {
+        id: "pusat_data_barang",
+        label: "Pusat Data Barang",
+        desc: "Pencarian informasi logistik",
+        icon: Database,
+      },
     ],
   },
   {

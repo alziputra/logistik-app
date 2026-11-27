@@ -1,5 +1,6 @@
 export const VIEW_TITLES = {
   dashboard: "Dashboard",
+  pusat_data_barang: "Pusat Data Barang",
   notifikasi: "Notifikasi Peringatan",
   riwayat: "Riwayat Surat",
   master_barang: "Master Barang",

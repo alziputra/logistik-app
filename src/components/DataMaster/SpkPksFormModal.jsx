@@ -9,6 +9,7 @@ import {
   Sparkles,
   Package,
   Plus,
+  Trash2,
   DollarSign,
   Edit,
 } from "lucide-react";
@@ -30,6 +31,7 @@ export default function SpkPksFormModal({
   const [namaBarang, setNamaBarang] = useState("");
   const [kategori, setKategori] = useState("Perangkat Cetak & Scan");
   const [spesifikasi, setSpesifikasi] = useState("");
+  const [additionalItems, setAdditionalItems] = useState([]);
   const [jumlah, setJumlah] = useState(1);
   const [satuan, setSatuan] = useState("Unit");
   const [hargaSatuan, setHargaSatuan] = useState(0);
@@ -46,12 +48,30 @@ export default function SpkPksFormModal({
     if (editingItem) {
       setNoSpk(editingItem.no_spk || "");
       setNoPks(editingItem.no_pks || "");
-      setNamaBarang(editingItem.nama_barang || editingItem.nama || "");
-      setKategori(editingItem.kategori || "Perangkat Cetak & Scan");
-      setSpesifikasi(editingItem.spesifikasi || "");
-      setJumlah(editingItem.jumlah || editingItem.kuantitas || 1);
-      setSatuan(editingItem.satuan || "Unit");
-      setHargaSatuan(editingItem.harga_satuan || 0);
+      const contractItems = Array.isArray(editingItem.items) && editingItem.items.length > 0
+        ? editingItem.items
+        : [{
+            nama_barang: editingItem.nama_barang || editingItem.nama || "",
+            kategori: editingItem.kategori || "Perangkat Cetak & Scan",
+            spesifikasi: editingItem.spesifikasi || "",
+            jumlah: editingItem.jumlah || editingItem.kuantitas || 1,
+            satuan: editingItem.satuan || "Unit",
+            harga_satuan: editingItem.harga_satuan || 0,
+          }];
+      const [firstItem, ...restItems] = contractItems;
+      setNamaBarang(firstItem.nama_barang || firstItem.nama || "");
+      setKategori(firstItem.kategori || editingItem.kategori || "Perangkat Cetak & Scan");
+      setSpesifikasi(firstItem.spesifikasi || "");
+      setJumlah(firstItem.jumlah || firstItem.kuantitas || 1);
+      setSatuan(firstItem.satuan || "Unit");
+      setHargaSatuan(firstItem.harga_satuan || 0);
+      setAdditionalItems(restItems.map((item) => ({
+        ...item,
+        nama_barang: item.nama_barang || item.nama || "",
+        jumlah: Number(item.jumlah || item.kuantitas || 1),
+        satuan: item.satuan || "Unit",
+        harga_satuan: Number(item.harga_satuan || 0),
+      })));
       setVendorNama(editingItem.vendor_nama || editingItem.vendor?.nama || "");
       setTglMulai(editingItem.tanggal_mulai || "");
       setTglSelesai(editingItem.tanggal_selesai || "");
@@ -64,6 +84,7 @@ export default function SpkPksFormModal({
       setNamaBarang("");
       setKategori("Perangkat Cetak & Scan");
       setSpesifikasi("");
+      setAdditionalItems([]);
       setJumlah(1);
       setSatuan("Unit");
       setHargaSatuan(0);
@@ -100,9 +121,26 @@ export default function SpkPksFormModal({
   }, [tglMulai, tglSelesai]);
 
   // Calculated totals based on user's current masaSewa
+  const contractItems = useMemo(() => [
+    {
+      nama_barang: namaBarang,
+      kategori,
+      spesifikasi,
+      jumlah: Number(jumlah || 0),
+      satuan,
+      harga_satuan: Number(hargaSatuan || 0),
+    },
+    ...additionalItems,
+  ], [namaBarang, kategori, spesifikasi, jumlah, satuan, hargaSatuan, additionalItems]);
+
   const sewaPerbulan = useMemo(() => {
-    return Number(jumlah || 0) * Number(hargaSatuan || 0);
-  }, [jumlah, hargaSatuan]);
+    return contractItems.reduce((sum, item) => sum + Number(item.jumlah || 0) * Number(item.harga_satuan || 0), 0);
+  }, [contractItems]);
+
+  const totalJumlah = useMemo(
+    () => contractItems.reduce((sum, item) => sum + Number(item.jumlah || 0), 0),
+    [contractItems],
+  );
 
   const totalSewaKontrak = useMemo(() => {
     const durasi = Number(masaSewa) > 0 ? Number(masaSewa) : 1;
@@ -183,6 +221,7 @@ export default function SpkPksFormModal({
             <input type="hidden" name="sewa_perbulan" value={sewaPerbulan} />
             <input type="hidden" name="total_sewa" value={totalSewaKontrak} />
             <input type="hidden" name="terbilang" value={terbilangText} />
+            <input type="hidden" name="items" value={JSON.stringify(contractItems)} />
 
             {/* Section 1: Nomor Legalitas Kontrak & Vendor */}
             <div className="space-y-3">
@@ -289,8 +328,23 @@ export default function SpkPksFormModal({
                 <div className="flex items-center gap-2 text-xs font-bold text-[#00753A] dark:text-emerald-400 uppercase tracking-wider">
                   <Package className="w-4 h-4" /> Rincian Barang & Spesifikasi Teknis
                 </div>
-                {/* Template Preset Button */}
-                <div className="relative">
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setAdditionalItems((previous) => [...previous, {
+                      nama_barang: "",
+                      kategori,
+                      spesifikasi: "",
+                      jumlah: 1,
+                      satuan,
+                      harga_satuan: 0,
+                    }])}
+                    className="flex items-center gap-1 px-2.5 py-1 bg-[#00753A] text-white rounded-lg text-[11px] font-semibold hover:bg-[#005c2e] transition-colors"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Tambah Barang
+                  </button>
+                  {/* Template Preset Button */}
+                  <div className="relative">
                   <button
                     type="button"
                     onClick={() => setIsBarangDropdownOpen(!isBarangDropdownOpen)}
@@ -327,6 +381,7 @@ export default function SpkPksFormModal({
                       </div>
                     </>
                   )}
+                  </div>
                 </div>
               </div>
 
@@ -421,6 +476,89 @@ export default function SpkPksFormModal({
                   />
                 </div>
               </div>
+
+              {additionalItems.map((item, index) => (
+                <div key={item.id || index} className="grid grid-cols-1 md:grid-cols-4 gap-4 bg-white dark:bg-slate-900 p-4 rounded-xl border border-emerald-200 dark:border-emerald-800/40">
+                  <div className="md:col-span-2">
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                      Barang #{index + 2} <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                      required
+                      value={item.nama_barang || ""}
+                      onChange={(e) => setAdditionalItems((previous) => previous.map((entry, entryIndex) => entryIndex === index ? { ...entry, nama_barang: e.target.value } : entry))}
+                      placeholder="Nama barang"
+                      className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl text-xs text-slate-900 dark:text-slate-100"
+                    />
+                  </div>
+                  <div className="md:col-span-2">
+                    <CategoryDropdown
+                      name={`item_kategori_${index}`}
+                      value={item.kategori || kategori}
+                      onChange={(value) => setAdditionalItems((previous) => previous.map((entry, entryIndex) => entryIndex === index ? { ...entry, kategori: value } : entry))}
+                      required
+                    />
+                  </div>
+                  <div className="md:col-span-4">
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                      Spesifikasi Barang #{index + 2} <span className="text-rose-500">*</span>
+                    </label>
+                    <textarea
+                      required
+                      rows={3}
+                      value={item.spesifikasi || ""}
+                      onChange={(e) => setAdditionalItems((previous) => previous.map((entry, entryIndex) => entryIndex === index ? { ...entry, spesifikasi: e.target.value } : entry))}
+                      placeholder="Spesifikasi atau uraian barang"
+                      className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl text-xs text-slate-900 dark:text-slate-100 font-mono"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Jumlah</label>
+                    <input
+                      type="number"
+                      min="1"
+                      required
+                      value={item.jumlah}
+                      onChange={(e) => setAdditionalItems((previous) => previous.map((entry, entryIndex) => entryIndex === index ? { ...entry, jumlah: Number(e.target.value) } : entry))}
+                      className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl text-xs text-slate-900 dark:text-slate-100"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Satuan</label>
+                    <select
+                      value={item.satuan || "Unit"}
+                      onChange={(e) => setAdditionalItems((previous) => previous.map((entry, entryIndex) => entryIndex === index ? { ...entry, satuan: e.target.value } : entry))}
+                      className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl text-xs text-slate-900 dark:text-slate-100"
+                    >
+                      <option value="Unit">Unit</option>
+                      <option value="Pcs">Pcs</option>
+                      <option value="Set">Set</option>
+                      <option value="Paket">Paket</option>
+                      <option value="Box">Box</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Harga Sewa/Unit/Bulan</label>
+                    <input
+                      type="number"
+                      min="0"
+                      required
+                      value={item.harga_satuan}
+                      onChange={(e) => setAdditionalItems((previous) => previous.map((entry, entryIndex) => entryIndex === index ? { ...entry, harga_satuan: Number(e.target.value) } : entry))}
+                      className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700/80 rounded-xl text-xs text-slate-900 dark:text-slate-100"
+                    />
+                  </div>
+                  <div className="flex items-end justify-end">
+                    <button
+                      type="button"
+                      onClick={() => setAdditionalItems((previous) => previous.filter((_, entryIndex) => entryIndex !== index))}
+                      className="inline-flex items-center gap-1 px-3 py-2.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-xl"
+                    >
+                      <Trash2 className="w-4 h-4" /> Hapus
+                    </button>
+                  </div>
+                </div>
+              ))}
             </div>
 
             {/* Section 3: Jangka Waktu Sewa & Kalkulasi Finansial Otomatis */}
@@ -508,7 +646,7 @@ export default function SpkPksFormModal({
                       <div className="text-lg font-extrabold text-[#00753A] dark:text-emerald-400 font-mono">
                         Rp {sewaPerbulan.toLocaleString("id-ID")},-
                       </div>
-                      <span className="text-[10px] text-slate-400">({jumlah} {satuan} × Rp {hargaSatuan.toLocaleString("id-ID")})</span>
+                      <span className="text-[10px] text-slate-400">{contractItems.length} jenis barang • total {totalJumlah} unit</span>
                     </div>
 
                     <div>

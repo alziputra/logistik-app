@@ -72,22 +72,36 @@ export const getSpkPksList = async () => {
   return fetchCollectionData(PATHS, INITIAL_SPK_PKS);
 };
 
-export const addSpkPks = async (formData) => {
-  const jumlah = Number(formData.jumlah || 0);
-  const hargaSatuan = Number(formData.harga_satuan || 0);
-  const sewaPerbulan = formData.sewa_perbulan ? Number(formData.sewa_perbulan) : jumlah * hargaSatuan;
+const toSpkPayload = (formData) => {
   const masaSewa = Number(formData.masa_sewa_bulan || 0);
-  const totalSewa = formData.total_sewa ? Number(formData.total_sewa) : sewaPerbulan * (masaSewa || 1);
+  const sourceItems = Array.isArray(formData.items) && formData.items.length > 0
+    ? formData.items
+    : [formData];
+  const items = sourceItems.map((item, index) => ({
+    id: item.id || `item-${index + 1}`,
+    nama_barang: item.nama_barang || item.nama || "",
+    kategori: item.kategori || formData.kategori || "IT Hardware & Komputer",
+    spesifikasi: item.spesifikasi || "",
+    jumlah: Number(item.jumlah || item.kuantitas || (sourceItems.length === 1 ? formData.jumlah : 0)),
+    satuan: item.satuan || formData.satuan || "Unit",
+    harga_satuan: Number(item.harga_satuan ?? formData.harga_satuan ?? 0),
+  })).filter((item) => item.nama_barang);
+  const firstItem = items[0] || {};
+  const jumlah = items.reduce((sum, item) => sum + item.jumlah, 0);
+  const itemMonthlyTotal = items.reduce((sum, item) => sum + item.jumlah * item.harga_satuan, 0);
+  const sewaPerbulan = Number(formData.sewa_perbulan || itemMonthlyTotal);
+  const totalSewa = Number(formData.total_sewa || sewaPerbulan * (masaSewa || 1));
 
-  const payload = {
+  return {
     no_spk: formData.no_spk || '',
     no_pks: formData.no_pks || '',
-    nama_barang: formData.nama_barang || '',
-    kategori: formData.kategori || 'IT Hardware & Komputer',
-    spesifikasi: formData.spesifikasi || '',
+    nama_barang: firstItem.nama_barang || formData.nama_barang || '',
+    kategori: firstItem.kategori || formData.kategori || 'IT Hardware & Komputer',
+    spesifikasi: firstItem.spesifikasi || formData.spesifikasi || '',
+    items,
     jumlah: jumlah,
-    satuan: formData.satuan || 'Unit',
-    harga_satuan: hargaSatuan,
+    satuan: firstItem.satuan || formData.satuan || 'Unit',
+    harga_satuan: firstItem.harga_satuan ?? Number(formData.harga_satuan || 0),
     sewa_perbulan: sewaPerbulan,
     masa_sewa_bulan: masaSewa,
     total_sewa: totalSewa,
@@ -99,36 +113,15 @@ export const addSpkPks = async (formData) => {
     status: formData.status || 'Sewa Berjalan',
     keterangan: formData.keterangan || '',
   };
+};
+
+export const addSpkPks = async (formData) => {
+  const payload = toSpkPayload(formData);
   return addDocumentData(PATHS[0], payload);
 };
 
 export const updateSpkPks = async (id, formData) => {
-  const jumlah = Number(formData.jumlah || 0);
-  const hargaSatuan = Number(formData.harga_satuan || 0);
-  const sewaPerbulan = formData.sewa_perbulan ? Number(formData.sewa_perbulan) : jumlah * hargaSatuan;
-  const masaSewa = Number(formData.masa_sewa_bulan || 0);
-  const totalSewa = formData.total_sewa ? Number(formData.total_sewa) : sewaPerbulan * (masaSewa || 1);
-
-  const payload = {
-    no_spk: formData.no_spk || '',
-    no_pks: formData.no_pks || '',
-    nama_barang: formData.nama_barang || '',
-    kategori: formData.kategori || 'IT Hardware & Komputer',
-    spesifikasi: formData.spesifikasi || '',
-    jumlah: jumlah,
-    satuan: formData.satuan || 'Unit',
-    harga_satuan: hargaSatuan,
-    sewa_perbulan: sewaPerbulan,
-    masa_sewa_bulan: masaSewa,
-    total_sewa: totalSewa,
-    terbilang: formData.terbilang || '',
-    tanggal_mulai: formData.tanggal_mulai || null,
-    tanggal_selesai: formData.tanggal_selesai || null,
-    vendor_nama: formData.vendor_nama || '-',
-    vendorId: formData.vendorId || null,
-    status: formData.status || 'Sewa Berjalan',
-    keterangan: formData.keterangan || '',
-  };
+  const payload = toSpkPayload(formData);
   return updateDocumentData(PATHS[0], id, payload);
 };
 

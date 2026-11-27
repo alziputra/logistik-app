@@ -6,19 +6,30 @@ const PATHS = [
 ];
 
 export const getKomputer = async () => {
-  const rawItems = await fetchCollectionData(PATHS, [
-    { id: 'pc-001', produk: 'PC Desktop Core i5', namaUnit: 'PC Desktop Core i5', sn: 'SN-PC-2024-001', serialNumber: 'SN-PC-2024-001', outlet: 'CP Medan Utama', ipAddress: '192.168.1.10', status: 'Sewa Berjalan', vendor: 'PT Solusi IT Prima', tanggalMulai: '2024-01-15', tanggalSelesai: '2026-12-31', spkNo: 'SPK/COMP/2024/001' },
-    { id: 'pc-002', produk: 'Laptop Workstation i7', namaUnit: 'Laptop Workstation i7', sn: 'SN-NB-2024-089', serialNumber: 'SN-NB-2024-089', outlet: 'CP Jakarta Central', ipAddress: '192.168.2.15', status: 'Sewa Berjalan', vendor: 'PT Teknologi Nusantara', tanggalMulai: '2024-02-01', tanggalSelesai: '2025-02-01', spkNo: 'SPK/COMP/2024/002' }
-  ]);
+  const rawItems = await fetchCollectionData(PATHS);
 
   return rawItems.map((item) => {
-    const v = item.penyedia || item.vendor || item.nama_vendor || item.vendorNama || "-";
+    const v = item.penyedia || item.vendor || item.nama_vendor || item.vendorNama || "";
     return {
       ...item,
-      produk: item.produk || item.namaUnit || item.nama || item.model || "PC Workstation",
-      sn: item.sn || item.serialNumber || item.no_sn || item.serial_number || "-",
-      outlet: item.outlet || item.nama_outlet || item.lokasi || item.cabang || "CP Medan Utama",
-      ipAddress: item.ipAddress || item.ip_address || item.ip || "-",
+      idOutlet: item.idOutlet || item.id_outlet || item.kodeOutlet || item.kode_outlet || item["Kode Outlet"] || item["Outlet Id"] || "",
+      outlet: item.outlet || item.nama_outlet || item["Nama Outlet"] || item.lokasi || item.cabang || "",
+      username: item.username || item.user || "",
+      hostname: item.hostname || item.host || "",
+      produk: item.produk || item.namaUnit || item.nama || item.model || item["Product Hardware"] || "",
+      sn: item.sn || item.serialNumber || item.no_sn || item.serial_number || item["Serial Number"] || "",
+      no_spk: item.no_spk || item.spk || item.spkNo || item["SPK"] || "",
+      tanggalMulai: item.tanggalMulai || item.tanggal_mulai || item["Awal Sewa"] || "",
+      tanggalSelesai: item.tanggalSelesai || item.tanggal_selesai || item["Akhir Sewa"] || "",
+      ipAddress: item.ipAddress || item.ip_address || item.ip || item["Ip Address"] || item["IP Address"] || "",
+      macAddress: item.macAddress || item.mac_address || item.mac || item["Mac"] || item["MAC Address"] || "",
+      ram: item.ram || item.memory || item.physicalMemory || item.physical_memory || item["Physical Memory"] || "",
+      cpu: item.cpu || item.processor || item["CPU"] || "",
+      storage: item.storage || item.harddisk || item.ssd || item.physicalDisk || item.physical_disk || item["Physical Disk"] || "",
+      os: item.os || item.osName || item.os_name || item.operating_system || item["OS Name"] || "",
+      osVersion: item.osVersion || item.os_version || item["OS Version"] || "",
+      lastUpdate: item.lastUpdate || item.last_update || item["Last Update"] || "",
+      timeUpdate: item.timeUpdate || item.time_update || item["Time Update"] || "",
       penyedia: v,
       vendor: v,
       status: item.status || "Sewa Berjalan",

@@ -2,10 +2,11 @@ import { useState } from "react";
 import { addTransaksi, updateTransaksi } from "../services/transaksiService";
 import { addActivityLog } from "../services/activityLogService";
 import { updateInventoryStock } from "../services/inventoryService";
+import { syncDevicesFromBast } from "../services/deviceSyncService";
 import { findMatchingInventoryItem } from "../utils/inventoryMatcher";
 import { createInitialFormData, createInitialItem } from "../constants";
 
-export function useTransaksi({ user, transactions = [], inventory = [], setTransactions = () => {}, setInventory = () => {}, setActivityLogs = () => {}, showNotif = () => {}, navigateTo = () => {}, loadAllData = () => {} }) {
+export function useTransaksi({ user, transactions = [], inventory = [], spkList = [], computers = [], laptops = [], printers = [], setTransactions = () => {}, setInventory = () => {}, setActivityLogs = () => {}, showNotif = () => {}, navigateTo = () => {}, loadAllData = () => {} }) {
   const [formData, setFormData] = useState(() => createInitialFormData());
   const [items, setItems] = useState(() => [createInitialItem()]);
   const [activeTransaction, setActiveTransaction] = useState(null);
@@ -268,6 +269,26 @@ export function useTransaksi({ user, transactions = [], inventory = [], setTrans
         }
       } catch (stockErr) {
         console.error("Gagal sinkronisasi stok inventaris:", stockErr);
+      }
+
+      // Real-time Device Synchronization (Komputer, Laptop, Printer) when nomorSurat is issued on Barang Keluar
+      try {
+        const syncRes = await syncDevicesFromBast({
+          bast: savedTrx,
+          inventory,
+          spkList,
+          computers,
+          laptops,
+          printers,
+        });
+        if (!syncRes.skipped && (syncRes.createdCount > 0 || syncRes.updatedCount > 0)) {
+          showNotif(
+            `Data perangkat otomatis tersinkron (${syncRes.createdCount} baru, ${syncRes.updatedCount} diperbarui).`,
+            "success"
+          );
+        }
+      } catch (deviceSyncErr) {
+        console.error("Gagal sinkronisasi data perangkat dari BAST:", deviceSyncErr);
       }
 
       // 1. Optimistic state update: Tempatkan transaksi baru langsung di baris pertama

@@ -1,241 +1,113 @@
 import React from "react";
-import { Edit, Trash2, QrCode, Monitor, Network, Cpu, HardDrive, Building2 } from "lucide-react";
-import { formatBulanTahun } from "../../../utils/deviceUtils";
+import { Edit, Trash2, QrCode } from "lucide-react";
 import Pagination from "../../Common/Pagination";
+
+const textValue = (...values) => {
+  const value = values.find((item) => item !== undefined && item !== null && String(item).trim() !== "");
+  return value === undefined ? "-" : String(value);
+};
+
+const dateValue = (...values) => {
+  const value = values.find((item) => item !== undefined && item !== null && item !== "");
+  if (!value) return "-";
+  if (typeof value.toDate === "function") return value.toDate().toLocaleDateString("id-ID");
+  if (value.seconds) return new Date(value.seconds * 1000).toLocaleDateString("id-ID");
+  return String(value);
+};
 
 export default function KomputerTable({
   isLoading, paginatedData = [], filteredData = [], userRole,
   currentPage, totalPages, startIndex, itemsPerPage,
-  setCurrentPage, onEdit, onDelete, onQr, inventoryList = [], inventory = [],
+  setCurrentPage, onEdit, onDelete, onQr,
 }) {
-  const renderStatusBadge = (status) => {
-    switch (status) {
-      case "Sewa Berjalan":
-        return (
-          <span className="inline-block px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 dark:bg-emerald-950/90 text-emerald-700 dark:text-emerald-300 border border-emerald-300/80 dark:border-emerald-800/80">
-            Sewa Berjalan
-          </span>
-        );
-      case "Sewa Habis":
-        return (
-          <span className="inline-block px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-100 dark:bg-rose-950/90 text-rose-700 dark:text-rose-300 border border-rose-300/80 dark:border-rose-800/80">
-            Sewa Habis
-          </span>
-        );
-      default:
-        return (
-          <span className="inline-block px-2.5 py-0.5 text-[10px] font-bold rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700">
-            {status || "Status"}
-          </span>
-        );
-    }
-  };
-
-  const renderKondisiBadge = (kondisi) => {
-    const k = (kondisi || "BAIK").toUpperCase();
-    if (k === "RUSAK") {
-      return (
-        <span className="inline-block px-2.5 py-0.5 text-[10px] font-extrabold rounded-md bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60">
-          RUSAK
-        </span>
-      );
-    }
-    return (
-      <span className="inline-block px-2.5 py-0.5 text-[10px] font-extrabold rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60">
-        BAIK
-      </span>
-    );
-  };
+  const canEdit = userRole === "admin" || userRole === "officer" || userRole === "user";
+  const headers = [
+    "Kode Outlet", "Nama Outlet", "Username", "Hostname", "Product Hardware",
+    "Serial Number", "SPK", "Awal Sewa", "Akhir Sewa", "Ip Address", "Mac",
+    "Physical Memory", "CPU", "Physical Disk", "OS Name", "OS Version",
+    "Last Update", "Time Update",
+  ];
 
   return (
     <div className="flex flex-col">
       <div className="overflow-x-auto custom-scrollbar">
-        <table className="w-full text-left border-collapse border border-slate-200 dark:border-slate-800 min-w-375 bg-white dark:bg-slate-900 transition-colors">
+        <table className="w-full text-left border-collapse border border-slate-200 dark:border-slate-800 min-w-[2200px] bg-white dark:bg-slate-900 transition-colors">
           <thead>
-            <tr className="bg-slate-50 dark:bg-slate-950 text-slate-500 dark:text-slate-400 text-[11px] font-bold uppercase tracking-wider border-b border-slate-200 dark:border-slate-800">
+            <tr className="bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-300 text-xs font-bold border-b border-slate-200 dark:border-slate-800">
               <th className="p-3.5 text-center w-12">No</th>
-              <th className="p-3.5">OUTLET & USER</th>
-              <th className="p-3.5">HARDWARE & IDENTITAS</th>
-              <th className="p-3.5">JARINGAN (IP & MAC)</th>
-              <th className="p-3.5">SPESIFIKASI (CPU / RAM / DISK)</th>
-              <th className="p-3.5">SISTEM OPERASI</th>
-              <th className="p-3.5">SPK</th>
-              <th className="p-3.5">PENYEDIA / VENDOR</th>
-              <th className="p-3.5">AWAL SEWA</th>
-              <th className="p-3.5">AKHIR SEWA</th>
-              <th className="p-3.5 text-center">STATUS & KONDISI</th>
-              <th className="p-3.5">UPDATE TERAKHIR</th>
-              {(userRole === "admin" || userRole === "officer" || userRole === "user") && <th className="p-3.5 text-center">AKSI</th>}
+              {headers.map((header) => <th key={header} className="p-3.5 whitespace-nowrap">{header}</th>)}
+              {canEdit && <th className="p-3.5 text-center">Aksi</th>}
             </tr>
           </thead>
           <tbody className="text-xs text-slate-800 dark:text-slate-200 divide-y divide-slate-200 dark:divide-slate-800">
-            {paginatedData.length === 0 ? (
+            {isLoading ? (
               <tr>
-                <td colSpan={(userRole === "admin" || userRole === "officer" || userRole === "user") ? "13" : "12"} className="p-6 text-center text-slate-500">
+                <td colSpan={headers.length + 1 + Number(canEdit)} className="p-6 text-center text-slate-500">
+                  Memuat data komputer...
+                </td>
+              </tr>
+            ) : paginatedData.length === 0 ? (
+              <tr>
+                <td colSpan={headers.length + 1 + Number(canEdit)} className="p-6 text-center text-slate-500">
                   Tidak ada data komputer ditemukan.
                 </td>
               </tr>
             ) : (
               paginatedData.map((comp, index) => {
-                const outletName = comp.outlet || comp.nama_outlet || comp.lokasi || "CP BEKASI TIMUR";
-                const outletId = comp.idOutlet || comp.id_outlet || comp.kode || comp.id || "-";
-                const username = comp.username || comp.user || "-";
-                const hardware = comp.produk || comp.namaUnit || comp.nama || "Dell Pro Slim QCS1250";
-                const hostname = comp.hostname || comp.host || "-";
-                const sn = comp.sn || comp.serialNumber || comp.no_sn || "-";
-                const spk = comp.no_spk || comp.spk || comp.spkNo || "-";
-                const matchedInv = (inventoryList || inventory || []).find(
-                  (inv) => (inv.nama && hardware && inv.nama.toLowerCase() === hardware.toLowerCase()) ||
-                    (inv.no_spk && spk && spk !== "-" && inv.no_spk.toLowerCase() === spk.toLowerCase())
-                );
-                const fallbackVendor = matchedInv?.vendor_nama || (typeof matchedInv?.vendor === "string" ? matchedInv.vendor : matchedInv?.vendor?.nama) || "-";
-                const vendor = comp.penyedia || comp.vendor || comp.nama_vendor || comp.vendorNama || (fallbackVendor !== "-" ? fallbackVendor : "-");
-                const ipAddress = comp.ipAddress || comp.ip_address || comp.ip || "-";
-                const macAddress = comp.macAddress || comp.mac_address || comp.mac || "-";
-                const cpu = comp.cpu || comp.processor || "Intel Core i5";
-                const ram = comp.ram || comp.memory || "8 GB";
-                const storage = comp.storage || comp.harddisk || comp.ssd || "-";
-                const os = comp.os || comp.osName || comp.operating_system || "Ubuntu";
-                const osVersion = comp.osVersion || comp.os_version || "";
-                const tglMulai = comp.tanggalMulai || comp.tanggal_mulai || "-";
-                const tglSelesai = comp.tanggalSelesai || comp.tanggal_selesai || "-";
-                const lastUpdate = comp.lastUpdate || comp.last_update || comp.tanggalUpdate || "-";
-                const timeUpdate = comp.timeUpdate || comp.time_update || comp.jamUpdate || "";
+                const row = [
+                  textValue(comp.idOutlet, comp.id_outlet, comp.kodeOutlet, comp.kode_outlet, comp["Kode Outlet"], comp["Outlet Id"]),
+                  textValue(comp.outlet, comp.nama_outlet, comp["Nama Outlet"], comp.lokasi, comp.cabang),
+                  textValue(comp.username, comp.user),
+                  textValue(comp.hostname, comp.host),
+                  textValue(comp.produk, comp.namaUnit, comp.nama, comp.model, comp["Product Hardware"]),
+                  textValue(comp.sn, comp.serialNumber, comp.no_sn, comp.serial_number, comp["Serial Number"]),
+                  textValue(comp.no_spk, comp.spk, comp.spkNo, comp["SPK"]),
+                  dateValue(comp.tanggalMulai, comp.tanggal_mulai, comp["Awal Sewa"]),
+                  dateValue(comp.tanggalSelesai, comp.tanggal_selesai, comp["Akhir Sewa"]),
+                  textValue(comp.ipAddress, comp.ip_address, comp.ip, comp["Ip Address"], comp["IP Address"]),
+                  textValue(comp.macAddress, comp.mac_address, comp.mac, comp["Mac"], comp["MAC Address"]),
+                  textValue(comp.ram, comp.memory, comp.physicalMemory, comp.physical_memory, comp["Physical Memory"]),
+                  textValue(comp.cpu, comp.processor, comp["CPU"]),
+                  textValue(comp.storage, comp.harddisk, comp.ssd, comp.physicalDisk, comp.physical_disk, comp["Physical Disk"]),
+                  textValue(comp.os, comp.osName, comp.os_name, comp.operating_system, comp["OS Name"]),
+                  textValue(comp.osVersion, comp.os_version, comp["OS Version"]),
+                  dateValue(comp.lastUpdate, comp.last_update, comp.tanggalUpdate, comp["Last Update"]),
+                  textValue(comp.timeUpdate, comp.time_update, comp.jamUpdate, comp["Time Update"]),
+                ];
 
                 const enrichedComp = {
+                  ...comp,
                   kategori: "KOMPUTER",
                   isKomputer: true,
-                  idOutlet: outletId,
-                  outlet: outletName,
-                  username,
-                  hostname,
-                  produk: hardware,
-                  sn,
-                  no_spk: spk,
-                  vendor,
-                  penyedia: vendor,
-                  tanggalMulai: tglMulai,
-                  tanggalSelesai: tglSelesai,
-                  ipAddress,
-                  macAddress,
-                  ram,
-                  cpu,
-                  storage,
-                  os,
-                  osVersion,
-                  lastUpdate,
-                  timeUpdate,
-                  status: comp.status || "Sewa Berjalan",
-                  kondisi: comp.kondisi || "BAIK",
-                  ...comp,
+                  idOutlet: row[0],
+                  outlet: row[1],
+                  username: row[2],
+                  hostname: row[3],
+                  produk: row[4],
+                  sn: row[5],
+                  no_spk: row[6],
+                  tanggalMulai: row[7],
+                  tanggalSelesai: row[8],
+                  ipAddress: row[9],
+                  macAddress: row[10],
+                  ram: row[11],
+                  cpu: row[12],
+                  storage: row[13],
+                  os: row[14],
+                  osVersion: row[15],
+                  lastUpdate: row[16],
+                  timeUpdate: row[17],
                 };
 
                 return (
                   <tr key={comp.id || index} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
                     <td className="p-3.5 text-center font-mono text-slate-400">{startIndex + index + 1}</td>
-
-                    {/* OUTLET & USER */}
-                    <td className="p-3.5">
-                      <div className="font-bold text-slate-900 dark:text-slate-100">{outletName}</div>
-                      <div className="flex items-center gap-1.5 mt-0.5">
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
-                          ID: {outletId}
-                        </span>
-                        {username !== "-" && (
-                          <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono">
-                            @{username}
-                          </span>
-                        )}
-                      </div>
-                    </td>
-
-                    {/* HARDWARE & IDENTITAS */}
-                    <td className="p-3.5">
-                      <div className="font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
-                        <Monitor className="w-3.5 h-3.5 text-blue-500 shrink-0" />
-                        <span className="truncate max-w-50" title={hardware}>{hardware}</span>
-                      </div>
-                      {hostname !== "-" && (
-                        <div className="text-[10px] text-purple-600 dark:text-purple-400 font-mono truncate max-w-55" title={hostname}>
-                          Host: {hostname}
-                        </div>
-                      )}
-                      <div className="text-[10px] text-slate-400 font-mono">SN: {sn}</div>
-                    </td>
-
-                    {/* JARINGAN (IP & MAC) */}
-                    <td className="p-3.5">
-                      <div className="text-xs font-mono font-semibold text-emerald-600 dark:text-emerald-400">IP: {ipAddress}</div>
-                      <div className="text-[10px] font-mono text-slate-400">MAC: {macAddress}</div>
-                    </td>
-
-                    {/* SPESIFIKASI (CPU / RAM / DISK) */}
-                    <td className="p-3.5">
-                      <div className="text-xs font-medium text-slate-800 dark:text-slate-200 truncate max-w-45" title={cpu}>
-                        {cpu}
-                      </div>
-                      <div className="text-[10px] text-slate-400 font-mono mt-0.5">
-                        <span className="text-blue-500 font-semibold">{ram}</span> | <span>{storage}</span>
-                      </div>
-                    </td>
-
-                    {/* SISTEM OPERASI */}
-                    <td className="p-3.5">
-                      <div className="text-xs font-medium text-slate-800 dark:text-slate-200 truncate max-w-45" title={os}>
-                        {os}
-                      </div>
-                      {osVersion && (
-                        <span className="inline-block mt-0.5 text-[9px] px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono border border-slate-300 dark:border-slate-700">
-                          v{osVersion}
-                        </span>
-                      )}
-                    </td>
-
-                    {/* SPK */}
-                    <td className="p-3.5 font-mono text-[11px] text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
-                      {spk !== "-" ? spk : <span className="text-slate-400">-</span>}
-                    </td>
-
-                    {/* PENYEDIA / VENDOR */}
-                    <td className="p-3.5">
-                      <div className="font-semibold text-slate-800 dark:text-slate-200 text-xs truncate max-w-50" title={vendor}>
-                        {vendor !== "-" ? (
-                          <div className="flex items-center gap-1.5">
-                            <Building2 className="w-3.5 h-3.5 text-blue-500 shrink-0" />
-                            <span className="truncate">{vendor}</span>
-                          </div>
-                        ) : (
-                          <span className="text-slate-400 font-normal">-</span>
-                        )}
-                      </div>
-                    </td>
-
-                    {/* AWAL SEWA */}
-                    <td className="p-3.5 font-mono text-[11px] text-slate-700 dark:text-slate-300 whitespace-nowrap">
-                      {tglMulai}
-                    </td>
-
-                    {/* AKHIR SEWA */}
-                    <td className="p-3.5 font-mono text-[11px] text-slate-700 dark:text-slate-300 whitespace-nowrap">
-                      {tglSelesai}
-                    </td>
-
-                    {/* STATUS & KONDISI */}
-                    <td className="p-3.5 text-center whitespace-nowrap">
-                      <div className="flex flex-col items-center gap-1">
-                        {renderStatusBadge(comp.status)}
-                        {renderKondisiBadge(comp.kondisi)}
-                      </div>
-                    </td>
-
-                    {/* UPDATE TERAKHIR */}
-                    <td className="p-3.5 font-mono text-[11px] whitespace-nowrap">
-                      <div className="text-slate-700 dark:text-slate-300">{lastUpdate}</div>
-                      {timeUpdate && <div className="text-[10px] text-slate-400">{timeUpdate}</div>}
-                    </td>
-
-                    {/* AKSI */}
-                    {(userRole === "admin" || userRole === "officer" || userRole === "user") && (
+                    {row.map((value, cellIndex) => (
+                      <td key={headers[cellIndex]} className="p-3.5 align-top">
+                        <div className="max-w-60 truncate" title={value}>{value}</div>
+                      </td>
+                    ))}
+                    {canEdit && (
                       <td className="p-3.5 text-center">
                         <div className="flex justify-center gap-1.5">
                           <button onClick={() => onQr && onQr(enrichedComp)} title="Cetak QR" className="p-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-lg cursor-pointer transition-colors">
@@ -269,4 +141,3 @@ export default function KomputerTable({
     </div>
   );
 }
-

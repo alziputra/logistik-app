@@ -17,6 +17,7 @@ import {
   BangunanSPK,
   NotificationPageView,
   SoppGenerator,
+  PusatDataBarang,
 } from "./LazyComponents";
 
 function Panel({ id, activeTab, children }) {
@@ -194,6 +195,24 @@ export default function TabContent({
       {has("master_vendor") && (
         <Panel id="master_vendor" activeTab={activeTab}>
           <DataMaster activeMenu="master_vendor" inventory={inventory} outlets={outlets} vendors={vendors} userRole={userRole} loadAllData={loadAllData} />
+        </Panel>
+      )}
+
+      {has("pusat_data_barang") && (
+        <Panel id="pusat_data_barang" activeTab={activeTab}>
+          <PusatDataBarang
+            activeTab={activeTab}
+            inventory={inventory}
+            outlets={outlets}
+            vendors={vendors}
+            computers={computers}
+            printers={printers}
+            laptops={laptops}
+            transactions={transactions}
+            soppHistory={soppHistory}
+            spkHistory={spkHistory}
+            setView={setView}
+          />
         </Panel>
       )}
 

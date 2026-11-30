@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@source "../resources/js/Components/DataMaster/PusatDataBarang.jsx";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
